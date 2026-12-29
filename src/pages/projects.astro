@@ -1,21 +1,65 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+const stones = [
+  [5, 3], [4, 3], [4, 4], [6, 2], [5, 4], [6, 4],
+  [5, 5], [5, 2], [3, 4], [2, 4], [6, 5],
+];
 ---
 <BaseLayout title="项目作品" description="公开项目与作品">
   <h1 class="page-title">项目作品</h1>
   <article>
-    <h2>五子棋网页游戏</h2>
-    <p class="page-intro">一个独立的浏览器五子棋项目，可以在线体验，也可以在 GitHub 阅读代码。</p>
+    <svg class="board" aria-hidden="true" viewBox="0 0 300 210" fill="none">
+      <g stroke="currentColor" stroke-width=".8" opacity=".52">
+        {Array.from({ length: 9 }, (_, i) => <path d={`M${(i + 1) * 30} 0v210`} />)}
+        {Array.from({ length: 7 }, (_, i) => <path d={`M0 ${i * 30 + 15}h300`} />)}
+      </g>
+      {stones.map(([x, y], i) => (
+        <circle cx={x * 30} cy={y * 30 + 15} r="13.3" fill={i % 2 ? "#fffef7" : "#36362f"} stroke="#393825" stroke-opacity=".25" />
+      ))}
+    </svg>
     <div>
-      <a href="https://seija2023.github.io/gomoku-web/" target="_blank" rel="noopener noreferrer">在线体验</a>
-      <a href="https://github.com/Seija2023/gomoku-web" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
+      <h2>五子棋网页游戏</h2>
+      <p class="page-intro">一个独立的浏览器五子棋项目，可以在线体验，也可以在 GitHub 阅读代码。</p>
+      <div class="links">
+        <a href="https://seija2023.github.io/gomoku-web/" target="_blank" rel="noopener noreferrer">在线体验</a>
+        <a href="https://github.com/Seija2023/gomoku-web" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
+      </div>
     </div>
   </article>
 </BaseLayout>
 <style>
-  article { padding: 28px 0; }
-  h2 { font-size: 1.23rem; }
-  p { margin-block: .5em; }
-  div { display: flex; flex-wrap: wrap; gap: 24px; }
-  a { line-height: 44px; }
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+    padding-block: .75rem 2rem;
+    font-family: var(--serif);
+  }
+  .board {
+    display: block;
+    width: 100%;
+    max-width: 288px;
+    background: #eee6d5;
+    color: #766a54;
+  }
+  :global([data-theme="dark"]) .board { filter: brightness(.78); }
+  h2 { font-size: clamp(1.28rem, 2.6vw, 1.56rem); font-weight: 500; letter-spacing: .04em; }
+  article p { margin-block: .65rem; }
+  .links { display: flex; flex-wrap: wrap; gap: .35rem 1.8rem; }
+  a { display: inline-flex; align-items: center; gap: .45em; min-height: 44px; text-decoration: none; }
+  a::after {
+    content: "";
+    width: .68em;
+    height: .68em;
+    border: solid currentColor;
+    border-width: 1px 1px 0 0;
+    background: linear-gradient(135deg, transparent calc(50% - .6px), currentColor 50%, transparent calc(50% + .6px));
+  }
+  a:hover { text-decoration: underline; text-underline-offset: .3em; }
+  @media (max-width: 600px) {
+    article { grid-template-columns: 1fr; gap: 1.25rem; }
+    .board { max-width: 230px; }
+  }
 </style>

@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 460" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2=".7"><stop stop-color="#162b43"/><stop offset=".53" stop-color="#284968"/><stop offset="1" stop-color="#376a83"/></linearGradient><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#bad1e5" stroke-opacity=".10" stroke-width="1"/></pattern></defs><rect width="1600" height="460" fill="url(#a)"/><rect width="1600" height="460" fill="url(#grid)"/><path d="M0 370Q340 280 620 335T1190 310T1700 230" stroke="#b0c9df" stroke-opacity=".14" stroke-width="2" fill="none"/><path d="M0 415Q480 360 750 410T1580 355" stroke="#c2d6e6" stroke-opacity=".12" stroke-width="2" fill="none"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#fdfdfb"/>
+  <g transform="translate(210 210) scale(3)" fill="none" stroke="#302e29" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M57 13C72 -5 42 5 32 14C18 28 55 23 49 40C45 53 13 71 4 66C-6 59 36 43 64 33" />
+    <path d="M56 36C64 36 76 23 65 28C55 32 48 53 83 27C67 49 88 40 103 26C94 42 84 66 72 66C59 66 112 32 128 27" />
+    <path d="M127 29C128 18 97 46 112 40Q118 38 127 28Q115 48 138 30" />
+    <path d="M87 21l1.5-1.6M106 20l1.6-1.7" stroke-width="2.4"/>
+  </g>
+  <text x="636" y="355" fill="#302e29" font-family="Georgia,serif" font-size="118">'s Blog</text>
+</svg>

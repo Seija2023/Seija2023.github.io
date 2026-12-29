@@ -1,6 +1,4 @@
 ---
-import { Icon } from "astro-icon/components";
-
 import { SITE, MENU } from "../utils/config";
 import { urlFor } from "../utils/urlFor";
 
@@ -10,9 +8,15 @@ const path = Astro.url.pathname;
 const inArchive = /^\/(blog|archives|tech|life|categories|tags)(\/|$)/.test(path);
 ---
 <header class="masthead">
-  <div class="wrap top">
+  <div class="wrap spread top">
     <a class="brand" href={urlFor("/")} aria-label={SITE.title + " 首页"}>
-      <span aria-hidden="true">S</span>{SITE.title}
+      <svg aria-hidden="true" class="signature" viewBox="0 0 140 70" fill="none"
+        stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M57 13C72 -5 42 5 32 14C18 28 55 23 49 40C45 53 13 71 4 66C-6 59 36 43 64 33" />
+        <path d="M56 36C64 36 76 23 65 28C55 32 48 53 83 27C67 49 88 40 103 26C94 42 84 66 72 66C59 66 112 32 128 27" />
+        <path d="M127 29C128 18 97 46 112 40Q118 38 127 28Q115 48 138 30" />
+        <path d="M87 21l1.5-1.6M106 20l1.6-1.7" stroke-width="2.4"/>
+      </svg><span>'s Blog</span>
     </a>
     <nav aria-label="主导航">
       {MENU.map(({ name, url }) => (
@@ -22,11 +26,11 @@ const inArchive = /^\/(blog|archives|tech|life|categories|tags)(\/|$)/.test(path
     </nav>
     <div class="tools">
       <button type="button" id="open-search" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="search">
-        <Icon name="fa6-solid:magnifying-glass" size={17} />
+        <svg aria-hidden="true" viewBox="0 0 28 28"><circle cx="12" cy="12" r="9.7"/><path d="M19 19l7 7"/></svg>
       </button>
       <button type="button" id="change-theme" aria-label="切换深色模式">
-        <Icon name="fa6-solid:moon" class="moon" size={16} />
-        <Icon name="fa6-solid:sun" class="sun" size={17} />
+        <svg aria-hidden="true" viewBox="0 0 28 28" class="moon"><path d="M25 15.5A11.5 11.5 0 1 1 12.5 3a9.5 9.5 0 0 0 12.5 12.5Z"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 28 28" class="sun"><circle cx="14" cy="14" r="6"/><path d="M14 1v3m0 20v3M1 14h3m20 0h3M5 5l2 2m14 14 2 2M5 23l2-2M21 7l2-2"/></svg>
       </button>
     </div>
   </div>
@@ -57,53 +61,58 @@ const inArchive = /^\/(blog|archives|tech|life|categories|tags)(\/|$)/.test(path
 </script>
 
 <style>
-  .masthead {
-    color: #f8fbff;
-    background-color: #203e5c;
-    background-image: linear-gradient(90deg,#d7f0ff0b 1px,transparent 1px),
-      linear-gradient(#d7f0ff0b 1px,transparent 1px),linear-gradient(115deg,#203e5c,#305f80);
-    background-size: 32px 32px, 32px 32px, cover;
-  }
-  :global([data-theme="dark"]) .masthead { background-color: #122c44; background-blend-mode: normal,normal,soft-light; }
+  .masthead { border-bottom: 1px solid var(--line); }
   .top {
     display: grid;
     align-items: center;
     grid-template-columns: 1fr auto auto;
-    min-height: 102px;
-    column-gap: clamp(16px,3vw,36px);
+    min-height: clamp(84px, 6.8vw, 104px);
+    column-gap: clamp(1rem, 2.2vw, 2.5rem);
   }
-  a,button {
+  a, button {
     display: flex;
     align-items: center;
     color: inherit;
     min-height: 44px;
     text-decoration: none;
+    transition: color .24s;
   }
-  .brand { justify-self: start; gap: 12px; font: 650 1.56rem/1.25 "Segoe UI",Arial,sans-serif; letter-spacing: -.025em; }
-  .brand span {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border: 1px solid #cedeee8f;
-    border-radius: 10px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-thickness: 1px;
+  .brand {
+    justify-self: start;
+    font: 400 clamp(1.8rem, 2.52vw, 2.5rem)/1 Georgia, "Times New Roman", serif;
+    white-space: nowrap;
+    letter-spacing: .005em;
+    padding-left: .25em;
   }
+  .signature { width: 3.6em; height: 1.8em; }
+  .brand span { margin: 0 0 .08em .04em; }
   nav,.tools { display: flex; align-items: center; }
-  nav { gap: clamp(6px,1.5vw,20px); }
-  nav a { min-width: 44px; justify-content: center; font-size: .96rem; font-weight: 500; }
-  nav a[aria-current], nav a:hover { text-decoration: underline; text-underline-offset: 9px; text-decoration-thickness: 2px; }
-  button { width: 44px; justify-content: center; border: none; background: transparent; cursor: pointer; border-radius: 50%; }
-  button:hover { background-color: #ffffff1c; }
+  nav { gap: clamp(1rem, 2.7vw, 3rem); }
+  nav a {
+    min-width: 44px;
+    justify-content: center;
+    font: 400 clamp(1rem, 1.36vw, 1.3rem)/1.45 var(--serif);
+    letter-spacing: .095em;
+  }
+  nav a[aria-current] { text-decoration: underline; text-underline-offset: .5em; text-decoration-thickness: 1px; }
+  button { width: 44px; justify-content: center; border: 0; background: transparent; cursor: pointer; }
+  button svg {
+    width: clamp(21px, 1.8vw, 27px);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tools { gap: clamp(0px, 1vw, 1rem); }
+  button:hover, a:hover, nav a[aria-current] { color: var(--color-link); }
   .sun, :global([data-theme="dark"]) .moon { display: none; }
   :global([data-theme="dark"]) .sun { display: block; }
-  @media (max-width: 670px) {
-    .top { min-height: 0; grid-template-columns: 1fr auto; padding: 10px 0 6px; gap: 0; }
-    .brand { font-size: 1.35rem; gap: 8px; }
-    .brand span { width: 30px; height: 30px; border-radius: 8px; }
+  @media (max-width: 700px) {
+    .top { min-height: 0; grid-template-columns: 1fr auto; padding: .5rem 0 .2rem; gap: 0; }
+    .brand { font-size: clamp(1.42rem, 6.6vw, 1.85rem); padding-left: 0; }
     nav { grid-column: 1/-1; grid-row: 2; justify-content: space-between; }
+    nav a { font-size: 1rem; }
     .tools { margin-right: -8px; }
   }
 </style>

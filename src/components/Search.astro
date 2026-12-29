@@ -1,12 +1,18 @@
 ---
-import { Icon } from "astro-icon/components";
-
 import { urlFor } from "../utils/urlFor";
 ---
 <dialog id="search" aria-label="搜索文章" data-index={urlFor("search.json")} data-posts={urlFor("blog/")}>
   <form method="dialog">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <circle cx="10.5" cy="10.5" r="7.25" />
+      <path d="m16 16 5 5" />
+    </svg>
     <input type="search" aria-label="搜索文章标题或关键词" placeholder="搜索文章标题或关键词" autocomplete="off" autofocus />
-    <button type="submit" aria-label="关闭搜索"><Icon name="fa6-solid:xmark" size={19} /></button>
+    <button type="submit" aria-label="关闭搜索">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path d="m5 5 14 14M19 5 5 19" />
+      </svg>
+    </button>
   </form>
   <p role="status"></p>
   <ul></ul>
@@ -62,24 +68,61 @@ import { urlFor } from "../utils/urlFor";
 </script>
 <style>
   dialog {
-    width: min(600px, 90vw);
-    margin: 12vh auto auto;
+    width: min(640px, calc(100% - 36px));
+    margin: 12dvh auto auto;
     box-sizing: border-box;
     background: var(--color-wrap);
     color: var(--ink);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    font-family: var(--serif);
+    box-shadow: 0 16px 60px rgb(21 21 17 / 10%);
     padding: 0;
-    max-height: 70dvh;
+    max-height: 76dvh;
+    overscroll-behavior: contain;
+    --inset: clamp(1rem, 3.5vw, 1.8rem);
   }
-  dialog::backdrop { background: rgb(9 25 40 / 48%); }
-  form { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 20px; }
+  dialog::backdrop {
+    background: rgb(24 24 19 / 32%);
+    backdrop-filter: blur(4px);
+  }
+  form {
+    position: sticky;
+    top: 0;
+    background: var(--color-wrap);
+    display: flex;
+    align-items: center;
+    gap: clamp(.5rem, 2.5vw, 1rem);
+    padding: .8rem calc(var(--inset) - 11px) .8rem var(--inset);
+  }
+  form > svg { color: var(--color-link); }
   input, button { font: inherit; color: inherit; background: transparent; border: 0; }
-  input { flex: 1; min-width: 0; height: 44px; }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    font-size: clamp(1rem, 2.6vw, 1.15rem);
+    caret-color: var(--color-link);
+  }
+  input:focus-visible { outline: none; box-shadow: 0 1px var(--color-link); }
   input::-webkit-search-cancel-button { display: none; }
   input::placeholder, p { color: var(--muted); }
-  button { width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
-  ul :global(a), p:not(:empty) { display: block; border-top: 1px solid var(--line); padding: 14px 20px; overflow-wrap: anywhere; }
-  ul :global(a) { text-decoration: none; }
-  ul :global(a:hover), ul :global(a:focus-visible) { background: var(--red-5); text-decoration: underline; }
+  button { flex: 0 0 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+  button:hover { color: var(--color-link); }
+  ul :global(a), p:not(:empty) {
+    display: block;
+    border-top: 1px solid var(--line);
+    padding: 1.15rem var(--inset);
+    overflow-wrap: anywhere;
+  }
+  ul :global(a) {
+    scroll-margin-top: 5rem;
+    color: var(--ink);
+    text-decoration: none;
+    outline-offset: -3px;
+    transition: background-color .2s, color .2s;
+  }
+  ul :global(a:hover), ul :global(a:focus-visible) {
+    color: var(--color-link);
+    background: color-mix(in srgb, var(--color-link) 6%, var(--color-wrap));
+  }
 </style>

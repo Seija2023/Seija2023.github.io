@@ -1,64 +1,69 @@
+/* Local Noto Serif CJK excerpt for headings and controls. The system font
+   stack handles any additional characters introduced by new posts. */
+@font-face {
+  font-family: "Journal SC";
+  src: url("/fonts/journal-sc.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400 500;
+}
 :root {
-  --red-0: #1d4b78;
-  --red-1: #315e89;
-  --red-2: #50779c;
-  --red-3: #afc5d8;
-  --red-4: #d9e5ee;
-  --red-5: #eef4f8;
-  --red-5-5: #f3f7fa;
-  --red-6: #f8fafc;
-  --color-red-6-shadow: rgba(49, 94, 137, 0.12);
-  --color-red-3-shadow: rgba(49, 94, 137, 0.08);
-  --grey-9: var(--muted);
-  --grey-7: var(--color-default);
-
-  --color-archive-year: black;
-  --ink: #182e42;
-  --muted: #526578;
-  --line: #dce5ed;
+  --serif: Georgia, "Times New Roman", "Journal SC", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", STSong, SimSun, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --ink: #302e29;
+  --muted: #605e55;
+  --line: #d9d8cf;
+  --color-link: #666837;
+  --color-background: #fdfdfb;
+  --color-code-background: #f3f3ee;
+  --sprig: #82834e;
+  --red-0: #474d2f;
+  --red-1: #666837;
+  --red-2: #858555;
+  --red-3: #c7c9b0;
+  --red-4: #e3e4d7;
+  --red-5: #f1f1e9;
+  --red-5-5: #f6f6f1;
+  --red-6: #f9f9f6;
   --color-default: var(--ink);
   --color-border: var(--line);
-  --color-link: #215a87;
-  --color-background: #fff;
-  --color-code-background: #f8f8f8;
-  --color-header-background: rgba(255, 255, 255, 0.9);
-  --color-footer-background: #fff;
-  --color-mobile-nav-background: #fff;
-  --color-wrap: #fff;
-
-  --color-h2-border: #eee;
+  --color-wrap: var(--color-background);
+  --grey-9: var(--muted);
+  --grey-7: var(--ink);
+  --color-h2-border: var(--line);
+  --color-h2-after: var(--color-link);
+  --color-footer-background: var(--color-background);
+  --color-header-background: var(--color-background);
+  --color-mobile-nav-background: var(--color-background);
+  --color-archive-year: var(--ink);
+  --color-hover-shadow: rgb(45 45 32 / 8%);
   --color-meta-shadow: var(--red-6);
-  --color-hover-shadow: rgba(24, 48, 73, 0.09);
-  --color-h2-after: var(--red-1);
-
   --shadow-meta: 0 0 5px 2px var(--color-meta-shadow);
   --shadow-meta-hover: 0 0 6px 4px var(--color-meta-shadow);
   --shadow-card: 0 0 10px 2px var(--color-hover-shadow);
   --shadow-card-hover: 0 0 10px 4px var(--color-hover-shadow);
+  --color-red-6-shadow: rgb(83 85 50 / 12%);
+  --color-red-3-shadow: rgb(83 85 50 / 8%);
   --shadow-red-6-shadow: 0 0 8px var(--color-red-6-shadow);
 }
 
 [data-theme="dark"]:root {
-  --ink: #e4ecf6;
-  --muted: #b5c6da;
-  --line: #334660;
-  --red-0: #a5c4e5;
-  --red-1: #9dc3e8;
-  --red-2: #aecbe7;
-  --red-3: #445f79;
-  --red-4: #30475d;
-  --red-5: #26394e;
-  --red-5-5: #223246;
-  --red-6: #1b2d41;
-  --color-background: #121d29;
-  --color-code-background: #1e3042;
-  --color-wrap: #121d29;
-  --color-link: #a9cfeF;
-  --color-h2-after: #88b4d5;
-  --color-h2-border: var(--line);
-  --color-hover-shadow: rgba(0, 0, 0, 0.2);
+  --ink: #eeede5;
+  --muted: #bebfb3;
+  --line: #454640;
+  --sprig: #c3c892;
+  --color-link: #c6cb96;
+  --color-background: #20211f;
+  --color-code-background: #2e2f2b;
+  --red-0: #e1e3be;
+  --red-1: #c6cb96;
+  --red-2: #b3b886;
+  --red-3: #61654a;
+  --red-4: #414336;
+  --red-5: #313328;
+  --red-5-5: #2c2d27;
+  --red-6: #272823;
+  --color-hover-shadow: rgb(0 0 0 / 20%);
 }
-
 /* fix astro bug https://github.com/withastro/astro/issues/9521 */
 svg:not(:root).svg-inline--fa, svg:not(:host).svg-inline--fa {
   overflow: visible;
@@ -193,11 +198,16 @@ html {
   scrollbar-gutter: stable;
 }
 body {
-  font: 400 1rem/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font: 400 1rem/1.75 var(--sans);
   color: var(--ink);
   background: var(--color-background);
   -webkit-font-smoothing: antialiased;
   text-autospace: normal;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  transition: background-color .28s, color .24s;
 }
 a { color: var(--color-link); text-underline-offset: .2em; }
 a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
@@ -213,21 +223,43 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   z-index: 99;
 }
 .skip:focus { top: 10px; }
-.wrap { width: min(86%, 840px); margin-inline: auto; }
-.post-width { max-width: 740px; }
-main { display: flow-root; min-height: 40vh; }
+.wrap { width: min(88%, 900px); margin-inline: auto; }
+.wrap.spread { width: min(93.5%, 1440px); }
+.post-width { max-width: 760px; }
+main.spread { padding-bottom: clamp(2rem, 2.6vw, 2.75rem); }
+main { flex: 1 0 auto; min-width: 0; padding-bottom: clamp(2.5rem, 5vw, 5rem); }
 .page-title {
+  font: 400 clamp(1.55rem, 2.3vw, 2.2rem)/1.5 var(--serif);
   color: var(--ink);
-  font-size: 1.35rem;
-  font-weight: 650;
-  line-height: 1.45;
-  letter-spacing: .02em;
-  padding: 31px 0 17px;
-  border-bottom: 1px solid var(--line);
+  letter-spacing: .085em;
+  padding-block: clamp(2.2rem, 3.25vw, 3.25rem) clamp(1.6rem, 2.55vw, 2.5rem);
   overflow-wrap: anywhere;
 }
-.page-intro { color: var(--muted); margin-block: 1.1rem; line-height: 1.85; }
+.page-title::after {
+  content: "";
+  display: inline-block;
+  width: 1.75em;
+  height: 1.22em;
+  margin-left: .64em;
+  vertical-align: -.13em;
+  mask: url("/images/sprig.svg") center / contain no-repeat;
+  background-color: var(--sprig);
+}
+.page-intro { color: var(--muted); margin: 0 0 1.5rem; line-height: 1.95; }
 main #comments.waline-comment {
+  --waline-theme-color: var(--color-link);
+  --waline-active-color: var(--red-0);
+  --waline-color: var(--ink);
+  --waline-white: var(--color-background);
+  --waline-light-grey: var(--muted);
+  --waline-info-color: var(--muted);
+  --waline-bg-color: var(--color-background);
+  --waline-bg-color-light: var(--red-5-5);
+  --waline-bg-color-hover: var(--red-5);
+  --waline-discount-bg: var(--red-5);
+  --waline-border: 1px solid var(--line);
+  --waline-bq-color: var(--red-4);
+  --waline-avatar-radius: 50%;
   padding: 1.5rem 0 0;
   border: 0;
   border-radius: 0;
@@ -237,12 +269,17 @@ main #comments.waline-comment {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-main #comments .wl-panel { border-radius: 8px; }
-@media (max-width: 670px) {
-  .wrap { width: calc(100% - 40px); }
-  .page-title { padding: 22px 0 13px; font-size: 1.22rem; }
+main #comments .wl-panel { border-radius: 3px; }
+main #comments .wl-btn.primary { color: var(--color-background); }
+main #comments .wl-meta-head, main #comments .wl-count { font-family: var(--serif); }
+@media (min-width: 1024px) and (min-aspect-ratio: 5/3) {
+  .page-title { padding-block: 2vw 1.8vw; }
 }
-@media (max-width: 360px) { .wrap { width: calc(100% - 32px); } }
+@media (max-width: 700px) {
+  .wrap, .wrap.spread { width: calc(100% - 40px); }
+  .page-title { padding: 1.6rem 0 1.4rem; font-size: 1.42rem; }
+}
+@media (max-width: 360px) { .wrap, .wrap.spread { width: calc(100% - 32px); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

@@ -1,7 +1,8 @@
 .article-entry {
-  color: var(--color-default);
+  color: var(--ink);
+  font-family: var(--sans);
   font-size: 1.0625rem;
-  line-height: 1.92;
+  line-height: 1.95;
   overflow-wrap: anywhere;
 
   @media (max-width: 640px) {
@@ -9,20 +10,22 @@
   }
 
   p, ul, ol, dl, pre, blockquote, details, .expressive-code {
-    margin-block: 1em;
+    margin-block: 1.2em;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-weight: 650;
-    line-height: 1.5;
-    margin: 1.7em 0 .65em;
+    font-family: var(--serif);
+    font-weight: 600;
+    line-height: 1.6;
+    letter-spacing: .035em;
+    margin: 1.9em 0 .7em;
     scroll-margin-top: 64px;
     text-wrap: pretty;
   }
 
-  h1 { font-size: 1.5em; }
-  h2 { font-size: 1.35em; }
-  h3 { font-size: 1.15em; }
+  h1 { font-size: 1.55em; }
+  h2 { font-size: 1.4em; }
+  h3 { font-size: 1.18em; }
   h4, h5, h6 { font-size: 1em; }
 
   // Some posts have a hidden script before the first paragraph.
@@ -30,7 +33,7 @@
 
   a {
     color: var(--color-link);
-    text-underline-offset: .2em;
+    text-underline-offset: .24em;
     text-decoration-thickness: 1px;
 
     &:hover {
@@ -38,19 +41,20 @@
     }
   }
 
-  strong, dt { font-weight: 700; }
+  strong, dt { font-weight: 600; }
   em, cite { font-style: italic; }
   small { font-size: .85em; }
   sup, sub { font-size: .75em; line-height: 0; }
 
   hr {
     border: 0;
-    border-top: 1px solid var(--color-border);
+    border-top: 1px solid var(--line);
     margin: 2em 0;
   }
 
   ul, ol, dd { padding-left: 1.6em; }
   li { margin: .25em 0; }
+  li::marker { color: var(--color-link); }
   li ul, li ol { margin-block: 0; }
   ul { list-style: disc; }
   ol { list-style: decimal; }
@@ -59,8 +63,7 @@
     border: 0;
     display: block;
     max-width: 100%;
-    margin: 1.35em auto;
-    border-radius: 6px;
+    margin: 1.65em auto;
   }
 
   img, video { height: auto; }
@@ -73,6 +76,7 @@
     width: 100%;
     max-width: 100%;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     margin: 1.5em 0;
     border-collapse: collapse;
     font-size: .9em;
@@ -83,7 +87,7 @@
   th, td {
     min-width: 6em;
     padding: .7em .85em;
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--line);
     vertical-align: top;
     overflow-wrap: break-word;
   }
@@ -97,17 +101,19 @@
   th[align="right"], td[align="right"] { text-align: right; }
   th[align="center"], td[align="center"] { text-align: center; }
 
-  blockquote, details {
-    background: var(--red-5-5);
-    padding: 1em 1.2em;
-    border-radius: 6px;
-  }
-
   blockquote {
-    border-left: 3px solid var(--red-3);
+    border-left: 2px solid var(--color-link);
+    padding: .2em 0 .2em 1.25em;
+    color: var(--muted);
     font-size: .95em;
+    strong { color: var(--ink); }
     > :first-child { margin-top: 0; }
     > :last-child { margin-bottom: 0; }
+  }
+
+  details {
+    padding: .85em 1.2em;
+    background: var(--red-5-5);
   }
 
   summary {

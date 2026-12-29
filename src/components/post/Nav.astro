@@ -28,25 +28,29 @@ const { prev, next } = Astro.props;
 
 <style>
   #article-nav {
-    border-top: 1px solid var(--color-border);
+    border-top: 1px solid var(--line);
     display: flex;
     flex-wrap: wrap;
-    padding-block: 18px;
-    gap: 1rem 2rem;
+    padding-block: 1.5rem;
+    gap: 1.5rem 2rem;
   }
   a {
     flex: 1 1 260px;
     min-width: 0;
-    color: var(--color-link);
-    font-size: 0.95rem;
-    line-height: 1.65;
+    color: var(--ink);
+    font: 500 1.0625rem/1.65 var(--serif);
+    letter-spacing: .025em;
     text-decoration: none;
     overflow-wrap: anywhere;
   }
-  a:hover { text-decoration: underline; }
+  a:hover { color: var(--color-link); }
   span {
-    color: var(--grey-9);
+    color: var(--color-link);
     display: block;
-    font-size: 0.85rem;
+    font-size: .875rem;
+    margin-bottom: .35rem;
+    letter-spacing: .1em;
   }
+  a[rel="prev"] span::before { content: "← "; }
+  a[rel="next"] span::after { content: " →"; }
 </style>
