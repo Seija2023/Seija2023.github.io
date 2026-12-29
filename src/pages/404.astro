@@ -1,17 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { __ } from "../utils/i18n";
-import HeaderTitle from "../components/partial/HeaderTitle.astro";
-import HeaderSubTitle from "../components/partial/HeaderSubTitle.astro";
 import { urlFor } from "../utils/urlFor";
 ---
-
-<BaseLayout title={__("not_found.title")}>
-  <!-- Header -->
-  <HeaderTitle title={__("not_found.title")} url={urlFor("/")} slot="header" />
-  <HeaderSubTitle
-    subtitle={__("not_found.subtitle")}
-    url={urlFor("/")}
-    slot="header"
-  />
+<BaseLayout title="404 · 页面未找到">
+  <h1 class="page-title">404 · 页面未找到</h1>
+  <p class="page-intro">可以返回<a href={urlFor("/")}>首页</a>，也可以在<a href={urlFor("/archives/")}>文章归档</a>中查找。</p>
 </BaseLayout>

@@ -1,21 +1,25 @@
 ---
 import { type CollectionEntry, getCollection, render } from "astro:content";
 
+import { byNewest, isRegularPost } from "../../utils/posts";
 import BlogLayout from "../../layouts/BlogLayout.astro";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
-  const sortedPosts = posts.sort(
-    (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
-  );
-  return sortedPosts.map((post, index) => ({
-    params: { slug: post.id },
-    props: {
-      post,
-      prev: sortedPosts[index - 1] || null,
-      next: sortedPosts[index + 1] || null,
-    },
-  }));
+  const regular = posts.filter(isRegularPost).sort(byNewest);
+  const positions = new Map(regular.map((post, i) => [post.id, i]));
+  // Excluding site records from navigation never removes their page or thread.
+  return posts.map((post) => {
+    const index = positions.get(post.id);
+    return {
+      params: { slug: post.id },
+      props: {
+        post,
+        prev: index === undefined ? null : regular[index - 1] ?? null,
+        next: index === undefined ? null : regular[index + 1] ?? null,
+      },
+    };
+  });
 }
 type Props = {
   post: CollectionEntry<"blog">;
@@ -42,36 +46,24 @@ const { Content, headings } = await render(post);
   import "photoswipe/style.css";
 
   document.addEventListener("astro:page-load", () => {
-    document
-      .querySelectorAll(".article-entry img")
-      // @ts-expect-error - change from Element to HTMLImageElement
-      .forEach((element: HTMLImageElement) => {
-        if (
-          element.parentElement?.tagName === "A" ||
-          element.classList.contains("no-lightbox")
-        )
-          return;
-        const a = document.createElement("a");
-        a.href ? (a.href = element.src) : a.setAttribute("href", element.src);
-        if (element.naturalWidth || element.naturalHeight) {
-          a.dataset.pswpWidth = element.naturalWidth + "";
-          a.dataset.pswpHeight = element.naturalHeight + "";
-        } else {
-          console.warn(
-            "Image naturalWidth and naturalHeight cannot be obtained right now, fallback to onload."
-          );
-          element.onload = () => {
-            a.dataset.pswpWidth = element.naturalWidth + "";
-            a.dataset.pswpHeight = element.naturalHeight + "";
-          };
-        }
-        a.target = "_blank";
-        a.classList.add("article-gallery-item");
-        element.parentNode?.insertBefore(a, element);
-        element.parentNode?.removeChild(element);
-        a.appendChild(element);
-      });
-
+    document.querySelectorAll<HTMLImageElement>(".article-entry img").forEach((image) => {
+      if (image.closest("a") || image.classList.contains("no-lightbox")) return;
+      const link = document.createElement("a");
+      link.href = image.src;
+      link.target = "_blank";
+      link.rel = "noopener";
+      const measure = () => {
+        if (!image.naturalWidth || !image.naturalHeight) return;
+        const scale = link.pathname.endsWith(".svg") ? Math.max(1, 1440 / image.naturalWidth) : 1;
+        link.dataset.pswpWidth = String(Math.round(image.naturalWidth * scale));
+        link.dataset.pswpHeight = String(Math.round(image.naturalHeight * scale));
+        link.classList.add("article-gallery-item");
+      };
+      image.replaceWith(link);
+      link.append(image);
+      if (image.complete) measure();
+      else image.addEventListener("load", measure, { once: true });
+    });
     new PhotoSwipeLightbox({
       gallery: ".article-entry",
       children: "a.article-gallery-item",
@@ -81,103 +73,25 @@ const { Content, headings } = await render(post);
 </script>
 
 <script>
-  import mermaid from "mermaid";
-
-  const saveOriginalData = () => {
-    return new Promise<void>((resolve, reject) => {
-      try {
-        const els = document.querySelectorAll("pre.mermaid");
-        let count = els.length;
-        els.forEach((element) => {
-          if (element.getAttribute("data-original-code") == null) {
-            element.setAttribute("data-original-code", element.innerHTML);
-          }
-          count--;
-          if (count == 0) {
-            resolve();
-          }
-        });
-      } catch (error) {
-        reject(error);
-      }
-    });
-  };
-
-  const resetProcessed = () => {
-    return new Promise<void>((resolve, reject) => {
-      try {
-        const els = document.querySelectorAll("pre.mermaid");
-        let count = els.length;
-        els.forEach((element) => {
-          if (element.getAttribute("data-original-code") != null) {
-            element.removeAttribute("data-processed");
-            element.innerHTML =
-              element.getAttribute("data-original-code") ?? "";
-          }
-          count--;
-          if (count == 0) {
-            resolve();
-          }
-        });
-      } catch (error) {
-        reject(error);
-      }
-    });
-  };
-  const loadMermaid = async (theme: any) => {
+  // Most essays do not need the diagram renderer.
+  async function renderDiagrams() {
+    const diagrams = Array.from(document.querySelectorAll<HTMLElement>("pre.mermaid"));
+    if (!diagrams.length) return;
+    const { default: mermaid } = await import("mermaid");
+    if (!diagrams[0].isConnected) return;
+    for (const diagram of diagrams) {
+      diagram.dataset.source ??= diagram.textContent ?? "";
+      diagram.textContent = diagram.dataset.source;
+      diagram.removeAttribute("data-processed");
+    }
     mermaid.initialize({
       startOnLoad: false,
-      theme,
+      theme: document.documentElement.dataset.theme === "dark" ? "dark" : "default",
     });
-    await mermaid.run({
-      querySelector: "pre.mermaid",
-    });
-  };
-  const themeSetHandler = (e: any) => {
-    let theme = e.detail.theme;
-    if (e.detail.theme === "light") {
-      theme = "default";
-    } else if (e.detail.theme === "auto") {
-      theme = window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "default";
-    }
-    saveOriginalData()
-      .then(() => {
-        resetProcessed();
-      })
-      .then(() => {
-        loadMermaid(theme);
-      })
-      .catch(console.error);
-  };
-  const mermaidInit = () => {
-    document.body.removeEventListener("theme-set", themeSetHandler);
-    document.body.addEventListener("theme-set", themeSetHandler);
-
-    let theme = localStorage.getItem("theme");
-    if (theme === '"light"') {
-      theme = "default";
-    } else if (theme === '"auto"') {
-      theme = window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "default";
-    } else if (theme === '"dark"') {
-      theme = "dark";
-    } else {
-      theme = "default";
-    }
-    if (theme === "dark" || theme === "default") {
-      saveOriginalData()
-        .then(() => {
-          resetProcessed();
-        })
-        .then(() => {
-          loadMermaid(theme);
-        })
-        .catch(console.error);
-    }
-  };
-  document.addEventListener("astro:after-swap", mermaidInit);
-  mermaidInit();
+    await mermaid.run({ nodes: diagrams });
+  }
+  document.addEventListener("astro:page-load", () => {
+    document.body.addEventListener("theme-set", renderDiagrams);
+    renderDiagrams();
+  });
 </script>

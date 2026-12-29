@@ -1,68 +1,90 @@
 ---
-import { getCollection } from "astro:content";
-import type { CollectionEntry } from "astro:content";
+import type { GetStaticPaths, Page } from "astro";
+import { getCollection, type CollectionEntry } from "astro:content";
+
 import BaseLayout from "../layouts/BaseLayout.astro";
-import HeaderTitle from "../components/partial/HeaderTitle.astro";
-import HeaderSubTitle from "../components/partial/HeaderSubTitle.astro";
-import Footer from "../components/Footer.astro";
 import Pagination from "../components/Pagination.astro";
-import { SITE } from "../utils/config";
+import { byNewest, isRegularPost } from "../utils/posts";
 import { urlFor } from "../utils/urlFor";
 import { formatDate } from "../utils/formatDate";
-type Props={page:{data:CollectionEntry<"blog">[];url:{prev:string;next:string};currentPage:number;lastPage:number}};
-export async function getStaticPaths({paginate}:{paginate:Function}){
-  const posts=(await getCollection("blog")).sort((a,b)=>b.data.pubDate.getTime()-a.data.pubDate.getTime());
-  return paginate(posts,{pageSize:10});
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = (await getCollection("blog")).filter(isRegularPost).sort(byNewest);
+  return paginate(posts, { pageSize: 10 });
+}) satisfies GetStaticPaths;
+
+type Props = { page: Page<CollectionEntry<"blog">> };
+const { page } = Astro.props;
+// Break long titles at a subtitle boundary when there is room for two lines.
+function titleParts(title: string) {
+  const split = title.search(/——|：/);
+  if (title.length < 25 || split < 8 || split > title.length - 6) return [title];
+  const end = title[split] === "：" ? split + 1 : split;
+  return [title.slice(0, end), title.slice(end)];
 }
-const {page}=Astro.props;
 ---
 <BaseLayout>
-  <HeaderTitle title={SITE.title} url={urlFor("/")} slot="header" />
-  <HeaderSubTitle subtitle={SITE.subtitle} url={urlFor("/")} slot="header"/>
-  <section id="main" class="home-area" aria-label="博客文章">
-    <div class="intro-card">
-      <span class="eyebrow">WELCOME TO MY BLOG</span>
-      <h2>记录技术，也记录生活。</h2>
-      <p>围绕工程技术、科研学习与编程实践分享笔记；也记录旅行见闻、摄影和日常思考。</p>
-      <div class="intro-links">
-        <a href={urlFor("/tech")}>浏览技术分享 →</a>
-        <a href={urlFor("/life")}>浏览生活记录 →</a>
-      </div>
-    </div>
-    <div class="section-heading"><h2>最新文章</h2><a href={urlFor("/archives")}>全部归档 →</a></div>
-    <div class="post-feed">
-      {page.data.map(post=>(
-        <a class="post-card" href={urlFor(`blog/${post.id}`)}>
-          <div class="post-top">
-            <span>{post.data.categories?.[0] ?? "随笔"}</span>
-            <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-          </div>
-          <h3>{post.data.title}</h3>
-          <p>{post.data.excerpt ?? post.data.description}</p>
-          <span class="read-more">阅读全文 →</span>
-        </a>
-      ))}
-    </div>
-    <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} currentPage={page.currentPage} lastPage={page.lastPage}/>
-  </section>
-  <Footer slot="footer"/>
+  <h1 class="page-title">最新文章</h1>
+  {page.data.map(({ id, data }, i) => (
+    <article>
+      <a class:list={["entry", { illustrated: data.cover }]} href={urlFor("blog/" + id + "/")}>
+        <div class="meta">
+          <time datetime={formatDate(data.pubDate)}>{formatDate(data.pubDate).replaceAll("-", ".")}</time>
+          {data.categories?.[0] && <span>{data.categories[0]}</span>}
+        </div>
+        <h2>{titleParts(data.title).map(part => <span>{part}</span>)}</h2>
+        <p>{data.excerpt || data.description}</p>
+        {data.cover && <img src={urlFor(data.cover)} alt="" loading={i < 2 ? "eager" : "lazy"} />}
+      </a>
+    </article>
+  ))}
+  <Pagination prevUrl={page.url.prev ?? null} nextUrl={page.url.next ?? null}
+    currentPage={page.currentPage} lastPage={page.lastPage} />
 </BaseLayout>
+
 <style>
-.intro-card{padding:38px 42px;border-radius:14px;background:var(--color-wrap);border:1px solid var(--color-border);margin-bottom:28px;}
-.eyebrow{font-size:11px;letter-spacing:.14em;color:var(--color-link);font-weight:700;}
-.intro-card h2{font-size:30px;line-height:1.3;font-weight:700;color:var(--color-default);margin:12px 0;}
-.intro-card p{font-size:15px;color:var(--grey-9);line-height:1.8;margin:0;max-width:680px;}
-.intro-links{display:flex;flex-wrap:wrap;gap:18px;margin-top:25px;}
-.intro-links a,.section-heading a{font-size:14px;color:var(--color-link);text-decoration:none;font-weight:600;}
-.section-heading{display:flex;justify-content:space-between;align-items:center;margin:18px 0;}
-.section-heading h2{font-size:19px;font-weight:700;color:var(--color-default);}
-.post-feed{display:grid;gap:15px;}
-.post-card{display:block;text-decoration:none;background:var(--color-wrap);border-radius:12px;padding:25px 32px;border:1px solid var(--color-border);transition:border-color .16s,transform .16s;}
-.post-card:hover{border-color:var(--red-3);transform:translateY(-1px);}
-.post-top{display:flex;justify-content:space-between;color:var(--grey-9);font-size:12px;}
-.post-top span{color:var(--color-link);font-weight:600;}
-.post-card h3{margin:12px 0 8px;color:var(--color-default);font-size:22px;line-height:1.4;font-weight:700;}
-.post-card p{margin:0 0 14px;color:var(--grey-9);line-height:1.7;font-size:14px;}
-.read-more{color:var(--color-link);font-size:13px;font-weight:600;}
-@media(max-width:767px){.intro-card{padding:26px 22px}.intro-card h2{font-size:25px}.post-card{padding:22px}.post-card h3{font-size:19px}}
+  article + article { border-top: 1px solid var(--line); }
+  .entry {
+    display: grid;
+    align-items: center;
+    padding: 28px 0;
+    gap: 8px 5%;
+    color: var(--ink);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .illustrated {
+    grid-template-columns: minmax(0, 1fr) 29%;
+    grid-template-areas: "meta pic" "title pic" "deck pic";
+  }
+  .illustrated .meta { grid-area: meta; }
+  .illustrated h2 { grid-area: title; }
+  .illustrated p { grid-area: deck; }
+  img {
+    grid-area: pic;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+  .meta { display: flex; align-items: center; gap: 12px; color: var(--color-link); font-weight: 500; font-size: .84rem; }
+  time { font-variant-numeric: tabular-nums; color: var(--muted); letter-spacing: .04em; }
+  .meta span { padding-left: 12px; border-left: 1px solid var(--line); line-height: 1.1; }
+  h2 { font-size: clamp(1.125rem,2.5vw,1.375rem); font-weight: 650; line-height: 1.5; text-wrap: balance; }
+  @media (min-width: 970px) { .illustrated h2 span + span { display: block; } }
+  .entry:hover h2, .entry:focus-visible h2 { color: var(--color-link); text-decoration: underline; text-decoration-thickness: 1px; }
+  p { color: var(--muted); font-size: .96rem; line-height: 1.8; }
+  @media (max-width: 700px) {
+    .entry { padding: 22px 0; gap: 7px 16px; }
+    .illustrated { grid-template-columns: minmax(0, 1fr) 26%; grid-template-areas: "meta pic" "title pic" "deck deck"; }
+  }
+  @media (max-width: 495px) {
+    .illustrated { grid-template-columns: minmax(0, 1fr) 68px; gap: 8px 12px; }
+    .meta { gap: 8px; font-size: .8rem; }
+    .meta span { padding-left: 8px; }
+    h2 { font-size: 1.08rem; }
+    p { font-size: .92rem; }
+    img { aspect-ratio: 1; object-position: right center; }
+  }
 </style>

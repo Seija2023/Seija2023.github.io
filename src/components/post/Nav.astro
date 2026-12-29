@@ -1,9 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 
-import randomCover from "../../utils/randomCover";
 import { __ } from "../../utils/i18n";
-import { BANNER } from "../../utils/config";
 import { urlFor } from "../../utils/urlFor";
 
 type Props = {
@@ -13,104 +11,42 @@ type Props = {
 const { prev, next } = Astro.props;
 ---
 
-{
-  (prev || next) && (
-    <nav id="article-nav" class="wow fadeInUp">
-      {prev && (
-        <div class="article-nav-link-wrap article-nav-link-left">
-          <img
-            loading="lazy"
-            src={urlFor(prev.data.cover || randomCover() || BANNER)}
-            alt={prev.data.title}
-          />
-          <a href={urlFor(`blog/${prev.id}`)} aria-label="Previos Post" />
-          <div class="article-nav-caption">{__("newer")}</div>
-          <h3 class="article-nav-title">{prev.data.title || "(no title)"}</h3>
-        </div>
-      )}
-      {next && (
-        <div class="article-nav-link-wrap article-nav-link-right">
-          <img
-            loading="lazy"
-            src={urlFor(next.data.cover || randomCover() || BANNER)}
-            alt={next.data.title}
-          />
-          <a href={urlFor(`blog/${next.id}`)} aria-label="Next Post" />
-          <div class="article-nav-caption">{__("older")}</div>
-          <h3 class="article-nav-title">{next.data.title || "(no title)"}</h3>
-        </div>
-      )}
-    </nav>
-  )
-}
+{(prev || next) && (
+  <nav id="article-nav" aria-label="相邻文章">
+    {prev && (
+      <a href={urlFor(`blog/${prev.id}/`)} rel="prev">
+        <span>{__("newer")}</span>{prev.data.title}
+      </a>
+    )}
+    {next && (
+      <a href={urlFor(`blog/${next.id}/`)} rel="next">
+        <span>{__("older")}</span>{next.data.title}
+      </a>
+    )}
+  </nav>
+)}
 
-<style lang="stylus">
+<style>
   #article-nav {
-    margin-top: 12px;
+    border-top: 1px solid var(--color-border);
     display: flex;
-    flex-direction: column;
-    border-radius: 12px;
-    overflow: hidden;
-    @media screen and (min-width: 768px) {
-      flex-direction: row;
-    }
+    flex-wrap: wrap;
+    padding-block: 18px;
+    gap: 1rem 2rem;
   }
-
-  .article-nav-link-wrap {
-    color: #fff;
-    position: relative;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 0 20px;
-    opacity: 0.9;
-    transition: opacity 0.3s;
-    height: 150px;
-    min-height: 150px;
-    flex-shrink: 0;
-
-    a,
-    img {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      filter: brightness(70%);
-    }
-
-    img {
-      display: block;
-      object-fit: cover;
-      z-index: -1;
-    }
-
-    &:hover {
-      opacity: 1;
-    }
+  a {
+    flex: 1 1 260px;
+    min-width: 0;
+    color: var(--color-link);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    text-decoration: none;
+    overflow-wrap: anywhere;
   }
-
-  .article-nav-link-right {
-    align-items: flex-end;
-  }
-
-  .article-nav-caption {
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-weight: bold;
-    text-shadow: 0 0 0.5rem rgba(0, 0, 0, 0.7);
-  }
-
-  .article-nav-title {
-    font-size: 20px;
-    line-height: 1.2;
-    margin-top: 16px;
-    text-shadow: 0 0 0.5rem rgba(0, 0, 0, 0.7);
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  a:hover { text-decoration: underline; }
+  span {
+    color: var(--grey-9);
+    display: block;
+    font-size: 0.85rem;
   }
 </style>

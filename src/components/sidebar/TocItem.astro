@@ -1,31 +1,66 @@
 ---
-type Heading = {
-  depth: number;
-  slug: string;
-  text: string;
-  children: Heading[];
-};
-
+import type { MarkdownHeading } from "astro";
+type Section = MarkdownHeading & { children: Section[] };
 interface Props {
-  item: Heading;
+  item: Section;
 }
-
 const { item } = Astro.props;
-const hasChildren = item.children && item.children.length > 0;
-const className = `toc-item toc-level-${item.depth}`;
 ---
 
-<li class={className}>
-  <a class="toc-link" href={`#${item.slug}`}>
-    <span class="toc-text">{item.text}</span>
-  </a>
-  {
-    hasChildren && (
-      <ol class="toc-child">
-        {item.children.map((child) => (
-          <Astro.self item={child} />
-        ))}
+<li>
+  <a href={`#${item.slug}`}>{item.text}</a>
+  {item.children.length > 0 && (
+    <details>
+      <summary aria-label={`${item.text} 的子目录`}></summary>
+      <ol>
+        {item.children.map(child => <Astro.self item={child} />)}
       </ol>
-    )
-  }
+    </details>
+  )}
 </li>
+
+<style>
+  li {
+    position: relative;
+    list-style: none;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 0;
+    box-sizing: border-box;
+    color: var(--color-link);
+    line-height: 1.55;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  a:hover { text-decoration: underline; }
+  li:has(> details) > a { margin-right: 46px; }
+  summary {
+    cursor: pointer;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    text-align: center;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  details[open] > summary::after { transform: rotate(225deg); }
+  ol {
+    border-left: 1px solid var(--color-border);
+    padding-left: 1em;
+  }
+</style>

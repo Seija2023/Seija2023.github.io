@@ -1,176 +1,87 @@
 ---
+import type { MarkdownHeading } from "astro";
+
 import { __ } from "../../utils/i18n";
 
 import TocItem from "./TocItem.astro";
 
-type Props = {
-  headings?: Array<{
-    depth: number;
-    slug: string;
-    text: string;
-  }>;
-};
-
-type Heading = {
-  depth: number;
-  slug: string;
-  text: string;
-  children: Heading[];
-};
-
-const { headings = [] } = Astro.props;
-
-function buildTocTree(headings: typeof Astro.props.headings) {
-  if (!headings || headings.length === 0) return [];
-
-  const tree: Heading[] = [];
-  const stack: Heading[] = [];
-
-  headings.forEach((heading) => {
-    const item = {
-      ...heading,
-      children: [],
-    };
-
-    while (stack.length > 0 && stack[stack.length - 1].depth >= heading.depth) {
-      stack.pop();
-    }
-
-    if (stack.length === 0) {
-      tree.push(item);
-    } else {
-      stack[stack.length - 1].children.push(item);
-    }
-
-    stack.push(item);
-  });
-
-  return tree;
+interface Props {
+  headings: MarkdownHeading[];
 }
 
-const tocTree = buildTocTree(headings);
+type Section = MarkdownHeading & { children: Section[] };
+const sections: Section[] = [];
+const stack: Section[] = [];
+for (const heading of Astro.props.headings) {
+  while (stack.length && stack[stack.length - 1].depth >= heading.depth) {
+    stack.pop();
+  }
+  const item: Section = { ...heading, children: [] };
+  (stack.at(-1)?.children ?? sections).push(item);
+  stack.push(item);
+}
 ---
 
-<div class="sidebar-toc-wrapper">
-  <div class="toc-title">{__("toc")}</div>
-  {
-    tocTree.length > 0 && (
-      <ol class="toc">
-        {tocTree.map((item) => (
-          <TocItem item={item} />
-        ))}
-      </ol>
-    )
-  }
-</div>
+<nav class="reading-toc" aria-label={__("toc")}>
+  <details>
+    <summary>{__("toc")} · {sections.length} 节</summary>
+    <ol>
+      {sections.map(item => <TocItem item={item} />)}
+    </ol>
+  </details>
+</nav>
 
-<style lang="stylus" is:global>
-  .sidebar-toc-wrapper {
+<script>
+  // Keep anchor navigation native, including when scripts are disabled.
+  document.addEventListener("click", (event) => {
+    const menu = document.querySelector<HTMLDetailsElement>(".reading-toc > details[open]");
+    if (!menu || !(event.target instanceof Element)) return;
+    if (!menu.contains(event.target) || event.target.closest("a")) {
+      menu.open = false;
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const menu = document.querySelector<HTMLDetailsElement>(".reading-toc > details[open]");
+    if (menu) {
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    }
+  });
+</script>
+
+<style>
+  .reading-toc {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    margin: 16px 0 24px;
+    background: var(--color-background);
     color: var(--color-link);
-    flex: 1;
-    min-height: 0;
+    border-block: 1px solid var(--color-border);
+    font-size: 0.9rem;
+  }
+  summary {
+    cursor: pointer;
+    line-height: 44px;
+    user-select: none;
+  }
+  ol {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: 62vh;
+    max-height: 62dvh;
+    padding: 8px 12px;
     overflow: auto;
-    width: 100%;
-    box-sizing: border-box;
-
-    &::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-
-    a, span {
-      color: var(--color-link);
-      text-decoration: none;
-      opacity: 0.8;
-      transition: 0.3s;
-
-      &:hover {
-        color: var(--red-0);
-      }
-    }
-
-    ol {
-      margin-left: 16px;
-      list-style: none;
-    }
-
-    > ol {
-      margin-left: 0;
-    }
-
-    li {
-      margin: 8px 0;
-      padding: 1px 0;
-
-      &:before {
-        content: '';
-        width: 5px;
-        height: 10px;
-        background: var(--color-h2-after);
-        display: inline-block;
-        vertical-align: middle;
-        margin-right: 12px;
-        box-shadow: var(--shadow-red-6-shadow);
-        opacity: 0.5;
-        transition: 0.3s;
-      }
-
-      &:hover:before {
-        width: 5px;
-        height: 5px;
-        border-radius: 50%;
-        opacity: 1;
-      }
-    }
-
-    .toc-level-1 {
-      list-style: none;
-
-      &:before {
-        display: none;
-      }
-
-      > a {
-        width: 100%;
-        display: inline-block;
-        text-align: center;
-      }
-    }
-
-    .toc-child {
-      transform: scaleY(0);
-      height: 0;
-      overflow: hidden;
-      transition: 0.3s;
-      transform-origin: top;
-
-      > .toc-item:last-child {
-        margin-bottom: 0;
-      }
-    }
-
-    .active > .toc-child, .current > .toc-child {
-      height: auto;
-      transform: scaleY(1);
-    }
-
-    .active > a, .current > a, .active > a > span, .current > a > span {
-      color: var(--red-0);
-      opacity: 1;
-    }
+    overscroll-behavior: contain;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 12px 24px rgb(10 34 54 / 10%);
   }
-
-  .toc-title {
-    letter-spacing: 2px;
-    color: var(--grey-9);
-    line-height: 1em;
-    font-weight: bold;
-    padding: 10px 0 12px;
-  }
-
-  .toc-item {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  @media (scripting: none) {
+    .reading-toc, ol {
+      position: static;
+    }
   }
 </style>

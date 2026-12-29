@@ -1,4 +1,15 @@
 ---
+import { getCollection } from "astro:content";
+
 import SectionIndex from "../components/SectionIndex.astro";
+import { byNewest } from "../utils/posts";
+
+const title = "技术分享";
+const posts = await getCollection("blog", post => post.data.categories?.includes(title) ?? false);
 ---
-<SectionIndex title="技术分享" category="技术分享" description="工程技术、电力系统、电子电路、编程实践与 AI 工具的学习记录。"/>
+<SectionIndex
+  title={title}
+  active={title}
+  description="工程技术、电力系统、电子电路、编程实践与 AI 工具的学习记录。"
+  posts={posts.sort(byNewest)}
+/>

@@ -1,32 +1,105 @@
 ---
-import { getCollection } from "astro:content";
+import type { Page } from "astro";
+import type { CollectionEntry } from "astro:content";
+
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Footer from "./Footer.astro";
-import HeaderTitle from "./partial/HeaderTitle.astro";
+import { isRegularPost, isTestPost } from "../utils/posts";
 import { urlFor } from "../utils/urlFor";
-import { formatDate } from "../utils/formatDate";
-type Props={title:string;description:string;category:string};
-const {title,description,category}=Astro.props;
-const posts=(await getCollection("blog")).filter(p=>p.data.categories?.includes(category)).sort((a,b)=>b.data.pubDate.getTime()-a.data.pubDate.getTime());
+
+import ArchiveList from "./ArchiveList.astro";
+import Pagination from "./Pagination.astro";
+
+type Post = CollectionEntry<"blog">;
+type Props = {
+  title: string;
+  description?: string;
+  active?: string;
+  posts: Post[];
+  records?: Post[];
+  pagination?: { page: Page<Post>; basePath: string };
+};
+
+const { title, description, active, posts, records, pagination } = Astro.props;
+const links = [
+  { name: "全部", url: "/archives/" },
+  { name: "技术分享", url: "/tech/" },
+  { name: "生活记录", url: "/life/" },
+];
+const entries = posts.filter(isRegularPost);
+const notes = records ?? posts.filter(post => !isRegularPost(post) && !isTestPost(post));
+const note = description && notes.length === 1 ? notes[0] : undefined;
 ---
+
 <BaseLayout title={title} description={description}>
-  <HeaderTitle title={title} url={urlFor("/")} slot="header"/>
-  <section id="main" aria-label={title}>
-    <div class="collection-intro"><h2>{title}</h2><p>{description}</p></div>
-    <div class="collection-list">
-      {posts.length ? posts.map(post=><a href={urlFor(`blog/${post.id}`)} class="collection-post"><time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><h3>{post.data.title}</h3><p>{post.data.excerpt??post.data.description}</p><span>阅读全文 →</span></a>) : <div class="collection-empty">这里将陆续更新内容。</div>}
-    </div>
-  </section>
-  <Footer slot="footer"/>
+  <h1 class="page-title">{title}</h1>
+  <nav aria-label="按栏目查看">
+    {links.map(({ name, url }) => (
+      <a href={urlFor(url)} aria-current={active === name ? "page" : undefined}>{name}</a>
+    ))}
+  </nav>
+
+  {description && (
+    <p class="page-intro">
+      {description}
+      {note && <a class="note" href={urlFor(`blog/${note.id}/`)}>栏目说明</a>}
+    </p>
+  )}
+
+  <ArchiveList posts={entries} />
+  {!entries.length && (!notes.length || note) && (
+    <p class="empty">{active ? "这个栏目还没有发布文章。" : "暂无公开文章。"}</p>
+  )}
+  {pagination && pagination.page.lastPage > 1 && (
+    <Pagination
+      prevUrl={pagination.page.url.prev ?? null}
+      nextUrl={pagination.page.url.next ?? null}
+      currentPage={pagination.page.currentPage}
+      lastPage={pagination.page.lastPage}
+      url={pagination.basePath}
+    />
+  )}
+
+  {!note && notes.length > 0 && (
+    <details open={!entries.length}>
+      <summary>站点记录</summary>
+      <ul>
+        {notes.map(({ id, data }) => (
+          <li><a href={urlFor(`blog/${id}/`)}>{data.title}</a></li>
+        ))}
+      </ul>
+    </details>
+  )}
 </BaseLayout>
+
 <style>
-.collection-intro,.collection-post,.collection-empty{background:var(--color-wrap);border:1px solid var(--color-border);border-radius:12px;padding:28px 30px;margin-bottom:16px;}
-.collection-intro h2{font-size:25px;font-weight:700;margin:0 0 8px;}
-.collection-intro p,.collection-post p{color:var(--grey-9);font-size:14px;line-height:1.8;margin:0;}
-.collection-post{display:block;text-decoration:none;transition:border-color .15s;}
-.collection-post:hover{border-color:var(--red-3);}
-.collection-post time{font-size:12px;color:var(--grey-9);}
-.collection-post h3{font-weight:700;font-size:20px;color:var(--color-default);margin:12px 0;}
-.collection-post span{font-size:13px;color:var(--color-link);}
-.collection-empty{color:var(--grey-9);}
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(0.875rem, 3vw, 1.5rem);
+    margin: 0.75rem 0 1rem;
+    font-size: 0.95rem;
+  }
+  a { color: var(--color-link); text-decoration: none; }
+  a:hover, a:focus-visible { text-decoration: underline; text-underline-offset: 0.25em; }
+  nav a {
+    min-width: 44px;
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+  }
+  nav a:hover, nav a[aria-current] {
+    color: var(--color-link);
+    border-color: currentColor;
+    text-decoration: none;
+  }
+  nav a[aria-current] { font-weight: 600; }
+  .note { display: inline-block; margin-inline-start: 0.4em; }
+  .empty { margin: 2rem 0; color: var(--muted); }
+  details { margin: 1.5rem 0; color: var(--muted); font-size: 0.9375rem; }
+  summary { cursor: pointer; padding-block: 0.75rem; }
+  summary:hover { color: var(--color-link); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li a { display: inline-block; padding-block: 0.75rem; }
 </style>

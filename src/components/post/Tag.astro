@@ -1,52 +1,34 @@
 ---
-import { Icon } from "astro-icon/components";
-
 import { urlFor } from "../../utils/urlFor";
-
-type Props = {
+interface Props {
   tags: string[];
-};
-
+}
 const { tags } = Astro.props;
 ---
 
-<ul class="article-tag-list">
-  {
-    tags.map((tag) => {
-      return (
-        <li class="article-tag-list-item" data-aos="zoom-in">
-          <Icon
-            name="fa6-solid:tag"
-            style="margin-right: 8px; vertical-align: bottom;"
-          />
-          <a
-            class="article-tag-list-link"
-            href={urlFor(`tags/${tag}`)}
-            rel="tag"
-          >
-            {tag}
-          </a>
-        </li>
-      );
-    })
-  }
-</ul>
+{tags.length > 0 && (
+  <ul class="article-tag-list" aria-label="标签">
+    {tags.map(tag => (
+      <li><a href={urlFor(`tags/${tag}/`)} rel="tag">#{tag}</a></li>
+    ))}
+  </ul>
+)}
 
 <style>
-  .article-tag-list-link {
-    color: var(--red-1);
-    text-decoration: none;
+  .article-tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    color: var(--grey-9);
+    line-height: 1.6;
+    font-size: 0.875rem;
+    margin: 1.5rem 0;
   }
-  .article-tag-list-item {
-    float: left;
+  a {
+    display: inline-block;
+    color: var(--color-link);
     text-decoration: none;
-    text-transform: uppercase;
-    background: var(--red-5);
-    color: var(--red-1);
-    border-radius: 8px;
-    padding: 8px 16px;
-    margin-top: 20px;
-    margin-right: 12px;
-    box-shadow: var(--shadow-meta);
+    padding: 5px 0;
   }
+  a:hover { text-decoration: underline; }
 </style>

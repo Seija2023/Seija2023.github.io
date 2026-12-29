@@ -1,0 +1,85 @@
+---
+import { Icon } from "astro-icon/components";
+
+import { urlFor } from "../utils/urlFor";
+---
+<dialog id="search" aria-label="搜索文章" data-index={urlFor("search.json")} data-posts={urlFor("blog/")}>
+  <form method="dialog">
+    <input type="search" aria-label="搜索文章标题或关键词" placeholder="搜索文章标题或关键词" autocomplete="off" autofocus />
+    <button type="submit" aria-label="关闭搜索"><Icon name="fa6-solid:xmark" size={19} /></button>
+  </form>
+  <p role="status"></p>
+  <ul></ul>
+</dialog>
+<script>
+  import Fuse from "fuse.js";
+  type Entry = {id: string; data: {title: string; description: string}};
+
+  let index: Fuse<Entry> | undefined;
+  document.addEventListener("astro:page-load", () => {
+    const dialog = document.querySelector<HTMLDialogElement>("#search")!;
+    const input = dialog.querySelector("input")!;
+    const list = dialog.querySelector("ul")!;
+    const status = dialog.querySelector("p")!;
+    function search() {
+      if (!index) return;
+      list.replaceChildren();
+      const query = input.value.trim();
+      const results = query ? index.search(query, { limit: 10 }) : [];
+      status.textContent = query && results.length === 0 ? "没有找到相关文章，试试其他关键词。" : "";
+      for (const { item } of results) {
+        const link = document.createElement("a");
+        link.href = dialog.dataset.posts + item.id + "/";
+        link.textContent = item.data.title;
+        const row = document.createElement("li");
+        row.append(link);
+        list.append(row);
+      }
+    }
+    input.oninput = search;
+    dialog.onclick = (event) => { if (event.target === dialog) dialog.close(); };
+    document.querySelector<HTMLButtonElement>("#open-search")!.onclick = async () => {
+      dialog.showModal();
+      input.focus();
+      if (!index) {
+        status.textContent = "正在加载文章…";
+        try {
+          const response = await fetch(dialog.dataset.index!);
+          if (!response.ok) throw new Error("Search index unavailable");
+          index = new Fuse<Entry>(await response.json(), {
+            keys: ["data.title", "data.description", "data.keywords", "data.tags", "data.categories"],
+            ignoreLocation: true, threshold: 0.32,
+          });
+        } catch {
+          status.textContent = "暂时无法加载文章，请稍后重试。";
+          return;
+        }
+      }
+      search();
+    };
+  });
+  document.addEventListener("astro:before-swap", () => document.querySelector<HTMLDialogElement>("#search")?.close());
+</script>
+<style>
+  dialog {
+    width: min(600px, 90vw);
+    margin: 12vh auto auto;
+    box-sizing: border-box;
+    background: var(--color-wrap);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0;
+    max-height: 70dvh;
+  }
+  dialog::backdrop { background: rgb(9 25 40 / 48%); }
+  form { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 20px; }
+  input, button { font: inherit; color: inherit; background: transparent; border: 0; }
+  input { flex: 1; min-width: 0; height: 44px; }
+  input::-webkit-search-cancel-button { display: none; }
+  input::placeholder, p { color: var(--muted); }
+  button { width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+  ul :global(a), p:not(:empty) { display: block; border-top: 1px solid var(--line); padding: 14px 20px; overflow-wrap: anywhere; }
+  ul :global(a) { text-decoration: none; }
+  ul :global(a:hover), ul :global(a:focus-visible) { background: var(--red-5); text-decoration: underline; }
+</style>

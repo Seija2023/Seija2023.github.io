@@ -1,7 +1,9 @@
 ---
 import { BANNER } from "../../utils/config";
 import { urlFor } from "../../utils/urlFor";
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+// Astro writes the error page as 404.html for GitHub Pages.
+const isNotFound = Astro.url.pathname === urlFor("/404/");
+const canonicalURL = new URL(isNotFound ? urlFor("/404.html") : Astro.url.pathname, Astro.site);
 
 type Props = {
   title: string;
@@ -24,6 +26,7 @@ const resolvedImage = urlFor(image);
 <meta name="generator" content={Astro.generator} />
 
 <!-- Canonical URL -->
+{isNotFound && <meta name="robots" content="noindex" />}
 <link rel="canonical" href={canonicalURL} />
 
 <!-- Primary Meta Tags -->
@@ -37,14 +40,14 @@ const resolvedImage = urlFor(image);
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={new URL(resolvedImage, Astro.url)} />
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
+<meta property="twitter:url" content={canonicalURL} />
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={new URL(resolvedImage, Astro.url)} />

@@ -1,117 +1,123 @@
 ---
-import "../styles/base.stylus";
 import "katex/dist/katex.min.css";
 import "../styles/markdown.stylus";
-
+import type { MarkdownHeading } from "astro";
 import type { CollectionEntry } from "astro:content";
 
 import { urlFor } from "../utils/urlFor";
-import Footer from "../components/Footer.astro";
-import Date from "../components/post/Date.astro";
+import { formatDate } from "../utils/formatDate";
+import { SIDEBAR, SITE } from "../utils/config";
 import Comment from "../components/post/Comment.astro";
-import HeaderTitle from "../components/partial/HeaderTitle.astro";
+import TocSidebar from "../components/sidebar/TocSidebar.astro";
 
 import BaseLayout from "./BaseLayout.astro";
 
-type Props = {
+interface Props {
   frontmatter: CollectionEntry<"blog">["data"];
-  headings?: Array<{
-    depth: number;
-    slug: string;
-    text: string;
-  }>;
-};
+  headings?: MarkdownHeading[];
+  isPost?: boolean;
+  coverInBody?: boolean;
+}
 
-const { frontmatter, headings = [] } = Astro.props;
-
+const { frontmatter, headings = [], isPost = false, coverInBody = false } = Astro.props;
 const {
-  title,
-  description = "",
-  keywords = "",
-  pubDate,
-  cover,
-  comment = true,
-  toc = true,
+  title, description, keywords, categories = [], pubDate, cover,
+  comment = true, toc = true,
 } = frontmatter;
+const date = new Date(pubDate);
 ---
 
-<BaseLayout
-  title={title}
-  description={description}
-  cover={cover}
-  keywords={keywords}
-  isPost={true}
-  headings={headings}
-  toc={toc}
->
-  <HeaderTitle title={title} url={urlFor("/")} slot="header" />
-  <section id="main" aria-label="Main content">
+<BaseLayout title={title} description={description} keywords={keywords} cover={cover} isPost={isPost}>
+  <div id="main">
     <article
-      class="article"
-      itemprop="blogPost"
+      class="reading"
       itemscope
-      itemtype="https://schema.org/BlogPosting"
-      data-aos="fade-up"
+      itemtype={isPost ? "https://schema.org/BlogPosting" : "https://schema.org/AboutPage"}
     >
-      <div class="article-inner">
-        <div class="article-meta">
-          <Date
-            pubDate={typeof pubDate === "string"
-              ? new globalThis.Date(pubDate as any)
-              : (pubDate as Date)}
-          />
-        </div>
-        <div class="hr-line"></div>
-        <div class="article-entry" itemprop="articleBody">
+      {isPost ? (
+        <header class="reading-header">
+          <div class="reading-meta">
+            <time datetime={date.toISOString()} itemprop="datePublished">{formatDate(date)}</time>
+            {categories.map(category => (
+              <a href={urlFor(category === "技术分享" ? "/tech/" : category === "生活记录" ? "/life/" : `categories/${category}/`)} rel="category">{category}</a>
+            ))}
+          </div>
+          <h1 itemprop="headline">{title}</h1>
+        </header>
+      ) : (
+        <header class="about-header">
+          <img src={urlFor(SIDEBAR.avatar)} alt="" width="58" height="58" />
+          <div>
+            <h1>{title}</h1>
+            <span>{SITE.author}</span>
+          </div>
+        </header>
+      )}
+      {isPost && toc && headings.length > 1 && <TocSidebar headings={headings} />}
+      <div class="reading-body">
+        {cover && !coverInBody && (
+          <a class="reading-cover" href={urlFor(cover)} target="_blank" rel="noopener noreferrer">
+            <img src={urlFor(cover)} alt={`${title} 封面`} itemprop="image" fetchpriority="high" />
+          </a>
+        )}
+        <div class="article-entry" itemprop={isPost ? "articleBody" : undefined}>
           <slot />
         </div>
-        <slot name="footer" />
       </div>
+      <slot name="footer" />
       <slot name="nav" />
     </article>
-
     <Comment comment={comment} />
-  </section>
-
-  <Footer slot="footer" />
+  </div>
 </BaseLayout>
 
 <style>
-  .hr-line {
-    margin: 12px 36px;
-    opacity: 0.3;
-    height: 4px;
-    background-image: linear-gradient(
-      to right,
-      var(--red-0) 50%,
-      transparent 0%
-    );
-    background-size: 50px 4px;
-    background-repeat: repeat-x;
-    filter: drop-shadow(0px 0px 2px var(--red-1));
-    transition:
-      opacity 0.3s,
-      color 0.3s;
-
-    &:hover {
-      opacity: 0.5;
-    }
+  .reading {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
-
-  .article-inner {
-    background: var(--color-wrap);
-    border-radius: 12px;
-    display: flow-root;
-    transition: 0.3s;
-  }
-
-  .article-meta {
+  .reading-header, .about-header { margin: 30px 0 22px; }
+  .reading-meta, .about-header {
     display: flex;
-    flex-direction: column;
-    padding: 20px 36px 0;
-
-    @media screen and (max-width: 767px) {
-      padding: 20px 16px 0;
-    }
+    gap: 8px 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    color: var(--grey-9);
+    font-size: 0.875rem;
+  }
+  .reading-meta { margin-bottom: 10px; }
+  time { font-variant-numeric: tabular-nums; }
+  .reading-meta a {
+    color: var(--color-link);
+    padding-left: 16px;
+    border-left: 1px solid var(--color-border);
+    text-decoration: none;
+  }
+  .reading-meta a:hover { text-decoration: underline; }
+  h1 {
+    color: var(--color-default);
+    font-size: clamp(1.4rem, 3.6vw, 1.95rem);
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+  .about-header {
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .about-header h1 { font-size: 1.45rem; }
+  .reading-body { display: flow-root; }
+  .reading-cover {
+    display: block;
+    width: 42%;
+    float: right;
+    margin: 6px 0 18px 24px;
+  }
+  .reading-cover img {
+    display: block;
+    width: 100%;
+    border-radius: 6px;
+  }
+  @media (max-width: 620px) {
+    .reading-cover { width: 100%; float: none; margin: 0 0 20px; }
   }
 </style>

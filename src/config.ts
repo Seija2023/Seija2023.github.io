@@ -13,16 +13,13 @@ export default {
     position: "right", // left or right
   },
 
-  widgets: ["recent_posts", "category", "tag", "tagcloud"],
+  widgets: [],
 
   menu: [
-    { name: "首页", url: "/" },
-    { name: "技术分享", url: "/tech" },
-    { name: "生活记录", url: "/life" },
-    { name: "项目作品", url: "/projects" },
-    { name: "文章归档", url: "/archives" },
-    { name: "留言板", url: "/guestbook" },
-    { name: "关于", url: "/about" },
+    { name: "文章", url: "/archives/" },
+    { name: "项目", url: "/projects/" },
+    { name: "留言", url: "/guestbook/" },
+    { name: "关于", url: "/about/" },
   ],
 
   banner: "/images/hero.svg", // which means themes/reimu/source/images/banner.webp

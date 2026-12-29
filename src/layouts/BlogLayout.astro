@@ -18,7 +18,6 @@ import CommentCount from "../components/post/CommentCount.astro";
 import Outdate from "../components/post/Outdate.astro";
 import Share from "../components/post/Share.astro";
 import Sponsor from "../components/post/Sponsor.astro";
-import Category from "../components/post/Category.astro";
 
 import MarkdownLayout from "./MarkdownLayout.astro";
 
@@ -48,7 +47,12 @@ const hasComment =
     (DISQUS.enable && DISQUS.shortname && DISQUS.count));
 ---
 
-<MarkdownLayout frontmatter={frontmatter} headings={headings}>
+<MarkdownLayout
+  frontmatter={frontmatter}
+  headings={headings}
+  isPost={true}
+  coverInBody={!!frontmatter.cover && !!post.body?.includes(frontmatter.cover)}
+>
   <Outdate
     outdated={frontmatter.outdated}
     updatedDate={frontmatter.updatedDate}
@@ -61,7 +65,6 @@ const hasComment =
         <Copyright frontmatter={frontmatter} url={url} />
         {(SPONSOR?.enable && frontmatter.sponsor !== false || frontmatter.sponsor) && <Sponsor />}
         {SHARE?.length > 0 && frontmatter.share !== false && <Share post={post} />}
-        <Category categories={categories} />
         <Tag tags={tags} />
         {hasComment && (
           <>
@@ -77,40 +80,8 @@ const hasComment =
 
 <style>
   .article-footer {
-    font-size: 14px;
-    margin: 0 36px 20px;
-
-    @media screen and (max-width: 767px) {
-      margin: 0 16px 20px;
-    }
-
-    &:before {
-      content: "";
-      display: block;
-      margin-top: 12px;
-      opacity: 0.3;
-      height: 4px;
-      background-image: linear-gradient(
-        to right,
-        var(--red-0) 50%,
-        transparent 0%
-      );
-      background-size: 50px 4px;
-      background-repeat: repeat-x;
-      filter: drop-shadow(0px 0px 2px var(--red-1));
-      transition: 0.3s;
-    }
-
-    &:after {
-      content: "";
-      display: block;
-      height: 0;
-      clear: both;
-      visibility: hidden;
-    }
-
-    a {
-      text-decoration: none;
-    }
+    display: flow-root;
+    margin-bottom: 12px;
+    font-size: 0.875rem;
   }
 </style>
