@@ -65,6 +65,8 @@
 
 ### 项目页 A 方案 · 2027-01-01
 
+[电脑端和手机端正式站实景](docs/references/v1.1/projects/README.md) · [维护入口](ARCHITECTURE.md)
+
 [项目作品](https://seija2023.github.io/projects/)保留全站签名、枝叶、标题和页脚。第一项用 iM@S Atlas 的[真实首页截图](src/assets/projects/imas-atlas.jpg)，第二项沿用五子棋的矢量棋盘。图鉴人物只出现在截图内。序号、短线和外链使用站点橄榄色，两项间用细线分隔。
 
 - 桌面在 900px 栏内左图右文，图宽约 37.33%（最大 336px），图文间距 24–44px。两图比例均为 1184∶770，保留截图的搜索栏及六大企划，棋子保持正圆。
