@@ -2,6 +2,8 @@
 
 本博客采用 Astro + GitHub Pages。文章以 Markdown 文件形式保存在 `src/content/blog/`，通过 GitHub Actions 自动部署。Pages CMS 是 GitHub 仓库的可视化内容编辑器，**不需要再配置数据库、Vercel 或服务器**。
 
+**标题出现新字时**　正常保存即可。发布时网站会自动给标题等衬线文字补字，不需要上传字体。若 GitHub Actions 提示 `Journal SC missing glyphs`，本次更新未发布，线上保留上次成功的版本。保留原文，把报错的页面路径和字符编码交给维护者按[字体检查流程](../WORKFLOW.md)处理。
+
 ## 初次开启后台（只需一次 GitHub 账号授权）
 
 1. 打开 **https://app.pagescms.org/**，选择 **Sign in with GitHub**。

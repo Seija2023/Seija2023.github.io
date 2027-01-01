@@ -24,7 +24,9 @@
 
 - `--serif` 用于首页条目、导航和标题，依次为 Georgia、Times New Roman、Journal SC、Songti SC、Noto Serif CJK SC、Source Han Serif SC、STSong、SimSun、serif。
 - `--sans` 用于日常阅读，依次为 -apple-system、BlinkMacSystemFont、Segoe UI、PingFang SC、Microsoft YaHei、Noto Sans CJK SC、sans-serif。全站默认 `400 1rem/1.75`。
-- [本地 Journal SC](public/fonts/journal-sc.woff2) 是 Noto Serif CJK 的字形子集，由 [BaseLayout](src/layouts/BaseLayout.astro) 预加载，字重 400–500，`font-display: swap`。新增汉字可能使用系统回退字体，跨平台换行有差异。[字体许可](public/fonts/OFL.txt)随字体保留。
+- [本地 Journal SC](public/fonts/journal-sc.woff2) 来自 Noto Serif CJK SC Regular 2.003，由 [BaseLayout](src/layouts/BaseLayout.astro) 预加载，字重 400–500，`font-display: swap`。[字体许可](public/fonts/OFL.txt)随字体保留。
+- 项目名下的中文副标题、介绍和链接沿用 `--serif`，与站内其他衬线文字统一。新字由[构建插件](src/plugins/journalFonts.mjs)按页补齐。不要为个别汉字另设字体、字重或字间距。拉丁文字仍优先用原西文字体，正文、代码、公式和评论内容保留原样。
+- 验收时观察“偶像大师入坑指南与全企划图鉴”“多语言检索”和“没有找到相关文章，试试其他关键词。”的笔画和粗细。对照同一设备的换行、段高、图片位置和链接对齐情况。系统字体、渲染方式和缩放比例仍可能因设备而异。
 
 ### 页面框架
 

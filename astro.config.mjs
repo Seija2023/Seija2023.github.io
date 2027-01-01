@@ -14,6 +14,7 @@ import rehypeKatex from 'rehype-katex';
 
 import mermaid from './src/plugins/mermaid.mjs';
 import rehypeLazyLoadImage from './src/plugins/lazyLoadImage.mjs';
+import journalFonts from './src/plugins/journalFonts.mjs';
 
 // The sitemap integration sees URLs, not collection data. Use the rendered robots
 // directive so the sitemap and the article can never disagree about hidden posts.
@@ -55,5 +56,5 @@ export default defineConfig({
   }), mdx(), {
     name: 'blog:output-dir',
     hooks: { 'astro:build:generated': ({ dir }) => { outputDir = dir; } },
-  }, articleSitemap, icon(), react()]
+  }, articleSitemap, icon(), react(), journalFonts()]
 });

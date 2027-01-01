@@ -56,6 +56,16 @@
 
 图鉴和五子棋独立发布。图鉴升级后，博客截图不会自动变化。需要更新时，在无个人浏览记录的窗口截取公开首页，核对画面没有个人信息，按 [A 方案](DESIGN.md) 的尺寸替换原图。Astro 在构建时输出 512、768、1184px 三档 WebP，博客无需在访问时加载图鉴站点。检查新截图、替代文字、四个外链及双端布局后再发布博客。
 
+### Journal SC 字体与构建检查
+
+[全局样式](src/styles/global.css)声明 Journal SC，[BaseLayout](src/layouts/BaseLayout.astro) 预加载同一文件。[Astro 配置](astro.config.mjs)注册[字体插件](src/plugins/journalFonts.mjs)，在 `astro:build:done` 运行。PR、Pages 部署和本地生产构建使用同一路径。
+
+1. 读取每页 HTML、内联样式和 `/_astro/` 样式表，查找 `font` 或 `font-family` 中直接使用 `var(--serif)` 的选择器，收集相关汉字、假名、东亚标点与全角字符。另计入[搜索组件](src/components/Search.astro)提示、公开搜索索引标题和 Waline 的中文计数与排序标签。访客输入、评论正文、图片内文字及代码和公式不在检查范围。新增运行时文字、伪元素文字或间接字体变量时需同步检查收集逻辑。
+2. 核对基础字体与预加载地址，读取实际 WOFF2 字形映射。缺字时从锁定的 `@office-rs/fonts-notoserifcjksc` 本地分片提取同版字形，通过 `subset-font` 在 `dist/fonts/` 生成带内容哈希的补充文件。页面用 `unicode-range` 精确引用所需字符。构建依赖不下发给浏览器，读者无需访问外部字体服务。
+3. 重新读取补字后的页面和字体。未覆盖时输出页面路径与 Unicode 编码并终止构建。隐藏文章只向自己的详情页补充特有字形，草稿没有输出页。公开搜索标题可在全站弹窗显示。不要把原始文章或非公开标题写入共享样式和调试日志。
+
+日常发文不必重做基础字体。确需重制时，用同版 Noto Serif CJK SC Regular 的完整 OTF，保留原字库字符，并入所需公共字符。沿用 WOFF2、`noHinting: true`、`keepFeatures: ["locl"]` 和 `preserveNameIds: [13, 14]`。核对原字形轮廓、字宽和行高指标，保留 [OFL](public/fonts/OFL.txt)，将文件 SHA-256 前 10 位同步写到全局样式和预加载地址的 `?v=` 参数。
+
 ### 布局与交互
 
 | 需求 | 维护入口与检查点 |

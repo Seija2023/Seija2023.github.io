@@ -4,7 +4,9 @@
 
 本约定适用于 `Seija2023/Seija2023.github.io` 全仓库。当前设计基准是 **V1.0 现代日系极简版**，对应 [ee91bea](https://github.com/Seija2023/Seija2023.github.io/commit/ee91beae3e0d9f6b1794f62281d4a60ed79feff0)。保留一份历史参照，日常工作从最新代码继续。
 
-**当前功能版本 V1.1**　文章状态见[编辑指南](docs/CONTENT_EDITOR.md)。展示文章、生成索引和新建栏目时先按 [posts.ts](src/utils/posts.ts) 筛选，再分组或分页。隐藏文章只生成原详情页，带 `noindex`。草稿不生成页面。检查新入口是否会泄露标题、链接或标签，并执行 [三状态测试](scripts/check-visibility.mjs)。旧文已显式标为公开，原测试页和站点记录仍遵循历史规则。
+**当前维护版本 V1.1.1**　文章状态见[编辑指南](docs/CONTENT_EDITOR.md)。展示文章、生成索引和新建栏目时先按 [posts.ts](src/utils/posts.ts) 筛选，再分组或分页。隐藏文章只生成原详情页，带 `noindex`。草稿不生成页面。检查新入口是否会泄露标题、链接或标签，并执行 [三状态测试](scripts/check-visibility.mjs)。旧文已显式标为公开，原测试页和站点记录仍遵循历史规则。
+
+**字体维护**　保留现有衬线与正文字体分工。构建会自动检查并补齐 Journal SC 字形。增加动态文案、改样式或换字库时按[字体检查流程](WORKFLOW.md)核实覆盖范围，避免单独覆盖某个项目的字体。
 
 ## 每次开始
 

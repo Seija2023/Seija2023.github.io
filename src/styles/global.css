@@ -1,8 +1,8 @@
-/* Local Noto Serif CJK excerpt for headings and controls. The system font
-   stack handles any additional characters introduced by new posts. */
+/* Keep the preloaded subset in sync with BaseLayout. The build adds local
+   WOFF2 subsets only for pages that need additional CJK characters. */
 @font-face {
   font-family: "Journal SC";
-  src: url("/fonts/journal-sc.woff2") format("woff2");
+  src: url("/fonts/journal-sc.woff2?v=612e717695") format("woff2");
   font-display: swap;
   font-weight: 400 500;
 }
