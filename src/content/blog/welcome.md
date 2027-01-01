@@ -1,4 +1,5 @@
 ---
+status: public
 title: "欢迎来到 Seija's Blog"
 description: "个人博客的第一篇文章：关于这里将记录什么。"
 pubDate: "2026-10-27"

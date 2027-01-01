@@ -3,11 +3,11 @@ import type { GetStaticPaths, Page } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 
 import SectionIndex from "../../components/SectionIndex.astro";
-import { byNewest, isRegularPost, isTestPost } from "../../utils/posts";
+import { byNewest, isRegularPost, isSiteRecord } from "../../utils/posts";
 
 export const getStaticPaths = (async ({ paginate }) => {
   const posts = (await getCollection("blog")).sort(byNewest);
-  const records = posts.filter(post => !isRegularPost(post) && !isTestPost(post));
+  const records = posts.filter(isSiteRecord);
   return paginate(posts.filter(isRegularPost), {
     pageSize: 10,
     props: { records },

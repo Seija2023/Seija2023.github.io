@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { URL } from 'node:url';
+
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
@@ -11,6 +14,19 @@ import rehypeKatex from 'rehype-katex';
 
 import mermaid from './src/plugins/mermaid.mjs';
 import rehypeLazyLoadImage from './src/plugins/lazyLoadImage.mjs';
+
+// The sitemap integration sees URLs, not collection data. Use the rendered robots
+// directive so the sitemap and the article can never disagree about hidden posts.
+let outputDir;
+const articleSitemap = sitemap({
+  filter(page) {
+    const { pathname } = new URL(page);
+    if (!pathname.startsWith('/blog/')) return true;
+    const file = new URL(`.${pathname.replace(/\/?$/, '/')}index.html`, outputDir);
+    const head = readFileSync(file, 'utf8').split('</head>', 1)[0];
+    return !/<meta\b(?=[^>]*\bname=["']robots["'])[^>]*\bnoindex\b/i.test(head);
+  },
+});
 
 // https://astro.build/config
 export default defineConfig({
@@ -36,5 +52,8 @@ export default defineConfig({
       ]
     },
     plugins: [pluginCollapsibleSections(), pluginLineNumbers()]
-  }), mdx(), sitemap(), icon(), react()]
+  }), mdx(), {
+    name: 'blog:output-dir',
+    hooks: { 'astro:build:generated': ({ dir }) => { outputDir = dir; } },
+  }, articleSitemap, icon(), react()]
 });

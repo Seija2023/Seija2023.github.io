@@ -1,4 +1,5 @@
 ---
+status: public
 title: "技术分享栏目说明"
 description: "关于技术笔记、工程实践与软件工具的内容规划。"
 pubDate: "2026-10-27"

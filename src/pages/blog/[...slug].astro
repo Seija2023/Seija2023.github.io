@@ -1,14 +1,14 @@
 ---
 import { type CollectionEntry, getCollection, render } from "astro:content";
 
-import { byNewest, isRegularPost } from "../../utils/posts";
+import { byNewest, hasPostPage, isRegularPost } from "../../utils/posts";
 import BlogLayout from "../../layouts/BlogLayout.astro";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog");
+  const posts = await getCollection("blog", hasPostPage);
   const regular = posts.filter(isRegularPost).sort(byNewest);
   const positions = new Map(regular.map((post, i) => [post.id, i]));
-  // Excluding site records from navigation never removes their page or thread.
+  // Hidden posts and site records have their original page but no adjacent-post links.
   return posts.map((post) => {
     const index = positions.get(post.id);
     return {

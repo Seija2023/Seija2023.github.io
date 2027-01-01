@@ -34,6 +34,7 @@ function titleParts(title: string) {
 ---
 <BaseLayout wide>
   <h1 class="page-title">最新文章</h1>
+  {!page.data.length && <p class="page-intro">暂无公开文章。</p>}
   <div class="journal">
     {page.data.map(({ id, data }, i) => {
       const photo = data.cover && homePhotos.get(data.cover);

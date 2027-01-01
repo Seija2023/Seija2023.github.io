@@ -2,10 +2,10 @@
 import { getCollection } from "astro:content";
 
 import SectionIndex from "../components/SectionIndex.astro";
-import { byNewest } from "../utils/posts";
+import { byNewest, isPublicPost } from "../utils/posts";
 
 const title = "生活记录";
-const posts = await getCollection("blog", post => post.data.categories?.includes(title) ?? false);
+const posts = await getCollection("blog", post => isPublicPost(post) && !!post.data.categories?.includes(title));
 ---
 <SectionIndex
   title={title}

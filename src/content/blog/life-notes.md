@@ -1,4 +1,5 @@
 ---
+status: public
 title: 生活记录栏目说明
 description: 日常随笔、旅行见闻与摄影的记录空间。欢迎关注、评论。
 pubDate: 2026-10-27

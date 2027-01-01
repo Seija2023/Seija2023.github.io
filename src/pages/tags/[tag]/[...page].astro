@@ -3,10 +3,10 @@ import type { GetStaticPaths, Page } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 
 import SectionIndex from "../../../components/SectionIndex.astro";
-import { byNewest } from "../../../utils/posts";
+import { byNewest, isPublicPost } from "../../../utils/posts";
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const posts = (await getCollection("blog")).sort(byNewest);
+  const posts = (await getCollection("blog", isPublicPost)).sort(byNewest);
   const tags = new Set(posts.flatMap(post => post.data.tags ?? []));
   return Array.from(tags).flatMap(tag =>
     paginate(posts.filter(post => post.data.tags?.includes(tag)), {

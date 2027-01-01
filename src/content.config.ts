@@ -9,6 +9,8 @@ const blog = defineCollection({
   }),
   schema: z.object({
     title: z.string(),
+    // Pages CMS explicitly saves new entries as drafts. Legacy files predate this field.
+    status: z.enum(["public", "hidden", "draft"]).default("public"),
     description: z.string(),
     keywords: z.union([z.string(), z.array(z.string())]).optional(),
     tags: z.array(z.string()).optional(),

@@ -65,7 +65,7 @@ const hasComment =
         <Copyright frontmatter={frontmatter} url={url} />
         {(SPONSOR?.enable && frontmatter.sponsor !== false || frontmatter.sponsor) && <Sponsor />}
         {SHARE?.length > 0 && frontmatter.share !== false && <Share post={post} />}
-        <Tag tags={tags} />
+        {frontmatter.status !== "hidden" && <Tag tags={tags} />}
         {hasComment && (
           <>
             <CommentCount url={url} />

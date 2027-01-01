@@ -17,15 +17,16 @@ interface Props {
   cover?: string;
   isPost?: boolean;
   wide?: boolean;
+  noIndex?: boolean;
 }
 
-const { title = SITE.title, description = SITE.description, keywords = SITE.keywords, cover, isPost, wide } = Astro.props;
+const { title = SITE.title, description = SITE.description, keywords = SITE.keywords, cover, isPost, wide, noIndex } = Astro.props;
 ---
 <!doctype html>
 <html lang={SITE.language}>
   <head>
     <ThemeScript />
-    <CommonMeta title={title} description={description} keywords={keywords} image={cover} />
+    <CommonMeta title={title} description={description} keywords={keywords} image={cover} noIndex={noIndex} />
     <link rel="preload" href={urlFor("/fonts/journal-sc.woff2")} as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href={urlFor("/rss.xml")} />
     <VendorScript />

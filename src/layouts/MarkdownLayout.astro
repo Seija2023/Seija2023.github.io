@@ -25,9 +25,10 @@ const {
   comment = true, toc = true,
 } = frontmatter;
 const date = new Date(pubDate);
+const hiddenPost = isPost && frontmatter.status === "hidden";
 ---
 
-<BaseLayout title={title} description={description} keywords={keywords} cover={cover} isPost={isPost}>
+<BaseLayout title={title} description={description} keywords={keywords} cover={cover} isPost={isPost} noIndex={hiddenPost}>
   <div id="main">
     <article
       class="reading"
@@ -38,7 +39,7 @@ const date = new Date(pubDate);
         <header class="reading-header">
           <div class="reading-meta">
             <time datetime={date.toISOString()} itemprop="datePublished">{formatDate(date).replaceAll("-", ".")}</time>
-            {categories.map(category => (
+            {categories.map(category => hiddenPost ? <span>{category}</span> : (
               <a href={urlFor(category === "技术分享" ? "/tech/" : category === "生活记录" ? "/life/" : `categories/${category}/`)} rel="category">{category}</a>
             ))}
           </div>

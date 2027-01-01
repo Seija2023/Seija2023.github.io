@@ -19,7 +19,7 @@ content:
       template: "{year}-{month}-{day}-{primary}.md"
       field: create
     view:
-      fields: [title, pubDate, categories, tags]
+      fields: [title, status, pubDate, categories, tags]
       primary: title
       sort: [pubDate, title]
       default:
@@ -30,6 +30,17 @@ content:
         label: 文章标题
         type: string
         required: true
+      - name: status
+        label: 文章状态
+        type: select
+        required: true
+        default: draft
+        description: "公开可检索，隐藏仅凭原链接访问，草稿不生成网页。保存后源文件仍在公开仓库。"
+        options:
+          values:
+            - { value: public, label: 公开 }
+            - { value: hidden, label: 隐藏 }
+            - { value: draft, label: 草稿 }
       - name: description
         label: 文章简介（用于 SEO）
         type: text

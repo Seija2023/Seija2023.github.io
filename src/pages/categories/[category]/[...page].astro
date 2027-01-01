@@ -3,11 +3,11 @@ import type { GetStaticPaths, Page } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 
 import SectionIndex from "../../../components/SectionIndex.astro";
-import { byNewest } from "../../../utils/posts";
+import { byNewest, isPublicPost } from "../../../utils/posts";
 
-// Build every historical category URL, including categories with only hidden posts.
+// Keep legacy categories (including the test page), without exposing hidden or draft metadata.
 export const getStaticPaths = (async ({ paginate }) => {
-  const posts = (await getCollection("blog")).sort(byNewest);
+  const posts = (await getCollection("blog", isPublicPost)).sort(byNewest);
   const categories = new Set(posts.flatMap(post => post.data.categories ?? []));
   return Array.from(categories).flatMap(category =>
     paginate(posts.filter(post => post.data.categories?.includes(category)), {

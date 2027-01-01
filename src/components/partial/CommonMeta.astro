@@ -10,9 +10,10 @@ type Props = {
   description: string;
   keywords?: string | string[];
   image?: string;
+  noIndex?: boolean;
 };
 
-const { title, description, keywords = title, image = BANNER } = Astro.props;
+const { title, description, keywords = title, image = BANNER, noIndex } = Astro.props;
 const resolvedImage = urlFor(image);
 ---
 
@@ -26,7 +27,7 @@ const resolvedImage = urlFor(image);
 <meta name="generator" content={Astro.generator} />
 
 <!-- Canonical URL -->
-{isNotFound && <meta name="robots" content="noindex" />}
+{(isNotFound || noIndex) && <meta name="robots" content="noindex" />}
 <link rel="canonical" href={canonicalURL} />
 
 <!-- Primary Meta Tags -->

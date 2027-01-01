@@ -2,7 +2,7 @@
 
 [维护约定](AGENTS.md) · [设计规范](DESIGN.md) · [工作流程](WORKFLOW.md) · [V1.0 实际截图](docs/references/v1.0/README.md)
 
-本文记录 [现代日系极简 V1.0 源码](https://github.com/Seija2023/Seija2023.github.io/tree/ee91beae3e0d9f6b1794f62281d4a60ed79feff0)。后续维护先核对当前分支与基准之间的改动，保留已发布文章、原网址和评论关联。
+本文以 [现代日系极简 V1.0 源码](https://github.com/Seija2023/Seija2023.github.io/tree/ee91beae3e0d9f6b1794f62281d4a60ed79feff0) 为视觉基准。以下已按 V1.1 更新，保留已发布文章、原网址和评论关联。
 
 ## 网站如何生成
 
@@ -16,18 +16,25 @@
 
 下表中的入口均相对于 `src/pages/`。花括号表示实际 ID、分类名或标签名。
 
-| 公开路径 | 入口文件 | V1.0 行为 |
+| 公开路径 | 入口文件 | V1.1 行为 |
 | --- | --- | --- |
 | `/`、`/2/` 等 | `[...page].astro` | 普通文章按发布日期倒序，每页 10 篇。页数足够时才生成后续分页 |
 | `/archives/` | `archives/[...page].astro` | 普通文章每页 10 篇，站点记录单列 |
 | `/tech/`、`/life/` | `tech.astro`、`life.astro` | 分别精确匹配分类「技术分享」「生活记录」，不分页 |
-| `/categories/{分类}/`、`/tags/{标签}/` | `categories/[category]/[...page].astro`、`tags/[tag]/[...page].astro` | 根据全量文章生成历史路径，先按每页 5 篇分页，再由列表组件筛选显示 |
-| `/blog/{id}/` | `blog/[...slug].astro` | 为全部条目生成详情页，只有普通文章参与上一篇、下一篇导航 |
+| `/categories/{分类}/`、`/tags/{标签}/` | `categories/[category]/[...page].astro`、`tags/[tag]/[...page].astro` | 仅用公开条目生成路径，含原测试页的历史分类，先按每页 5 篇分页，再由列表组件筛选显示 |
+| `/blog/{id}/` | `blog/[...slug].astro` | 仅公开和隐藏生成详情页，只有公开普通文章参与上一篇、下一篇导航 |
 | `/projects/`、`/about/` | `projects.astro`、`about.mdx` | 项目展示与关于页各自维护，关于页使用 Markdown 布局并关闭评论 |
 | `/guestbook/`、`/404.html` | `guestbook.astro`、`404.astro` | 独立留言板与自定义错误页 |
-| `/search.json`、`/rss.xml` | `search.json.ts`、`rss.xml.js` | 构建时生成，均含站点记录，排除测试页 |
+| `/search.json`、`/rss.xml` | `search.json.ts`、`rss.xml.js` | 构建时生成，均只含公开普通文章及公开站点记录，排除测试页 |
 
 [src/utils/posts.ts](src/utils/posts.ts) 按 ID 区分内容。基准有 6 篇详情页，其中 2 篇普通文章、3 篇站点记录（`welcome`、`technology-notes`、`life-notes`）和 1 篇「测试页面」。例如 `/blog/life-notes/` 是栏目说明，生活文章列表在 `/life/`。隐藏列表项仍可通过原网址访问，不能用来存放私密草稿。
+
+## V1.1 的文章状态如何生效
+
+1. [.pages.yml](.pages.yml) 提供必选的 `status` 下拉框和列表列，新建默认 `draft`。原有六篇仅在 YAML 头增加 `status: public`，避免下次用 CMS 保存时误套用草稿默认值。旧版原始哈希只适用于 V1.0。[内容定义](src/content.config.ts)兼容未写字段的旧文，默认 `public`，非法值会导致构建失败。
+2. [文章筛选](src/utils/posts.ts)集中定义公开、可生成详情、普通文章、站点记录与搜索/RSS 收录条件。先过滤再分页、汇总分类和标签或计算上一篇、下一篇。不要把非普通文章反推为站点记录。新增插件或复用旧主题小部件时，禁止直接向读者展示未过滤的集合。
+3. `hidden` 保留原详情、正文和 Waline，去除可能指向不存在页面的分类及标签链接。[MarkdownLayout](src/layouts/MarkdownLayout.astro) 经 BaseLayout 向 CommonMeta 传入 `noIndex`。[站点地图](astro.config.mjs)在生成静态页后检查各文章 HTML 的 robots 标记，过滤隐藏路径。修改输出格式或页面元数据时应一起测试。
+4. `draft` 不进入详情路由，也不生成只有草稿或隐藏文章才用到的分类及标签页。所有普通文章撤下后，首页、归档及栏目仍保留。切换状态不改文章 ID 和评论路径。文章外部手填链接、公开图片和 Git 历史不受此项开关控制。
 
 ## 常见改动该看哪里
 
@@ -61,6 +68,6 @@
 
 [PR 检查](.github/workflows/build.yml) 对目标为 `main` 的拉取请求执行构建验证。[部署工作流](.github/workflows/deploy.yml) 在推送至 `main` 或手动触发时构建并发布，未按文件路径过滤，纯文档提交通常也会触发。两者使用 Node.js 24 和 pnpm 9.6.0。复现构建时依次执行 `pnpm install --frozen-lockfile`、`pnpm run build`。发布权限和验证步骤见 [工作流程](WORKFLOW.md)。
 
-1. **保存后线上没变**。核对 CMS 选中的仓库和分支、实际提交 SHA，再看对应 Actions 的构建和部署是否都成功。先打开文章原网址，再查分类、筛选和分页，最后排除缓存。
+1. **保存后线上没变**。核对 CMS 选中的仓库和分支、实际提交 SHA，再看对应 Actions 的构建和部署是否都成功。先查文章状态与原网址，再查分类、筛选和分页，最后排除缓存。
 2. **旧文可读但搜不到**。直接检查 `/search.json` 是否含该 ID。缺失时查构建和过滤条件，存在时用标题或简介检索，另查 `/rss.xml` 中的链接。
 3. **评论区空白**。先区分组件未渲染、客户端加载失败、服务请求报错和返回空列表。只读检查 `#comments`、网络请求中的路径和服务地址，并与原网址对比。不要发测试留言、清库或重建服务来验证样式。

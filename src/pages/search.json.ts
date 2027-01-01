@@ -1,10 +1,9 @@
 import { getCollection } from "astro:content";
 
-import { byNewest, isTestPost } from "../utils/posts";
+import { byNewest, isIndexablePost } from "../utils/posts";
 
 export async function GET() {
-  const posts = await getCollection("blog");
-  const sortedPosts = posts.filter(post => !isTestPost(post)).sort(byNewest);
+  const sortedPosts = (await getCollection("blog", isIndexablePost)).sort(byNewest);
   const searchList = sortedPosts.map((post) => ({
     id: post.id,
     data: {
