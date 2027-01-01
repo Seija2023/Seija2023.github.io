@@ -1,52 +1,127 @@
 ---
+import { Image } from "astro:assets";
+
+import atlas from "../assets/projects/imas-atlas.jpg";
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+// Group short phrases so a narrow column can wrap without breaking key terms.
+const projects = [
+  {
+    title: "iM@S Atlas",
+    subtitle: "偶像大师入坑指南与全企划图鉴",
+    description: [
+      "一个面向《偶像大师》", "系列爱好者的", "非官方", "中文图鉴网站。",
+      "整合人物、", "组合、音乐、", "Live 与企划历史，", "通过交互式",
+      "关系图谱、", "多语言检索", "和日历，", "帮助访客", "探索整个系列。",
+    ],
+    preview: "atlas",
+    action: "访问网站",
+    url: "https://imas-atlas.github.io/",
+    source: "https://github.com/imas-atlas/imas-atlas.github.io",
+  },
+  {
+    title: "五子棋网页游戏",
+    description: ["一个独立的浏览器五子棋项目，", "可以在线体验，", "也可以在 GitHub 阅读代码。"],
+    preview: "gomoku",
+    action: "在线体验",
+    url: "https://seija2023.github.io/gomoku-web/",
+    source: "https://github.com/Seija2023/gomoku-web",
+  },
+];
 
 const stones = [
   [5, 3], [4, 3], [4, 4], [6, 2], [5, 4], [6, 4],
   [5, 5], [5, 2], [3, 4], [2, 4], [6, 5],
 ];
 ---
-<BaseLayout title="项目作品" description="公开项目与作品">
+<BaseLayout title="项目作品" description="iM@S Atlas 偶像大师中文图鉴、五子棋网页游戏及 GitHub 源码。">
   <h1 class="page-title">项目作品</h1>
-  <article>
-    <svg class="board" aria-hidden="true" viewBox="0 0 300 210" fill="none">
-      <g stroke="currentColor" stroke-width=".8" opacity=".52">
-        {Array.from({ length: 9 }, (_, i) => <path d={`M${(i + 1) * 30} 0v210`} />)}
-        {Array.from({ length: 7 }, (_, i) => <path d={`M0 ${i * 30 + 15}h300`} />)}
-      </g>
-      {stones.map(([x, y], i) => (
-        <circle cx={x * 30} cy={y * 30 + 15} r="13.3" fill={i % 2 ? "#fffef7" : "#36362f"} stroke="#393825" stroke-opacity=".25" />
-      ))}
-    </svg>
-    <div>
-      <h2>五子棋网页游戏</h2>
-      <p class="page-intro">一个独立的浏览器五子棋项目，可以在线体验，也可以在 GitHub 阅读代码。</p>
-      <div class="links">
-        <a href="https://seija2023.github.io/gomoku-web/" target="_blank" rel="noopener noreferrer">在线体验</a>
-        <a href="https://github.com/Seija2023/gomoku-web" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
+  {projects.map((project, index) => (
+    <article aria-labelledby={project.preview}>
+      {project.preview === "atlas" && (
+        <div class="preview screenshot">
+          <Image src={atlas} alt="iM@S Atlas 首页的搜索栏和六大企划入口"
+            widths={[512, 768, 1184]} sizes="(max-width: 360px) calc(100vw - 32px), (max-width: 600px) calc(100vw - 40px), 336px"
+            quality={90} loading="eager" fetchpriority="high" />
+        </div>
+      )}
+      {project.preview === "gomoku" && (
+        <svg class="preview board" aria-hidden="true" viewBox="0 0 300 210" preserveAspectRatio="xMidYMid slice" fill="none">
+          <g stroke="currentColor" stroke-width=".8" opacity=".52">
+            {Array.from({ length: 9 }, (_, i) => <path d={`M${(i + 1) * 30} 0v210`} />)}
+            {Array.from({ length: 7 }, (_, i) => <path d={`M0 ${i * 30 + 15}h300`} />)}
+          </g>
+          {stones.map(([x, y], i) => (
+            <circle cx={x * 30} cy={y * 30 + 15} r="13.3" fill={i % 2 ? "#fffef7" : "#36362f"} stroke="#393825" stroke-opacity=".25" />
+          ))}
+        </svg>
+      )}
+      <div>
+        <h2 id={project.preview}>
+          <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+          {project.title}
+        </h2>
+        {project.subtitle && <p class="subtitle">{project.subtitle}</p>}
+        <p class="page-intro">{project.description.map(phrase => <span>{phrase}</span>)}</p>
+        <div class="links">
+          <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`${project.action} · ${project.title}`}>{project.action}</a>
+          <a href={project.source} target="_blank" rel="noopener noreferrer" aria-label={`GitHub 源码 · ${project.title}`}>GitHub 源码</a>
+        </div>
       </div>
-    </div>
-  </article>
+    </article>
+  ))}
 </BaseLayout>
+
 <style>
   article {
     display: grid;
-    grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
-    gap: clamp(1.5rem, 4vw, 3rem);
+    grid-template-columns: minmax(0, 37.333%) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 2.75rem);
     align-items: center;
-    padding-block: .75rem 2rem;
+    padding-top: .65rem;
     font-family: var(--serif);
+    overflow-wrap: anywhere;
   }
-  .board {
-    display: block;
-    width: 100%;
-    max-width: 288px;
-    background: #eee6d5;
-    color: #766a54;
+  article + article {
+    margin-top: 2.25rem;
+    border-top: 1px solid var(--line);
+    padding-top: 2.25rem;
   }
+  .preview { display: block; width: 100%; aspect-ratio: 1184 / 770; }
+  .screenshot { outline: 1px solid var(--line); outline-offset: -1px; }
+  .screenshot :global(img) { display: block; width: 100%; height: auto; }
+  .board { background: #eee6d5; color: #766a54; }
+  :global([data-theme="dark"]) .screenshot { filter: brightness(.84); }
   :global([data-theme="dark"]) .board { filter: brightness(.78); }
-  h2 { font-size: clamp(1.28rem, 2.6vw, 1.56rem); font-weight: 500; letter-spacing: .04em; }
-  article p { margin-block: .65rem; }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: .5em;
+    font-size: clamp(1.28rem, 2.6vw, 1.6rem);
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: .04em;
+  }
+  h2 span {
+    display: flex;
+    align-items: center;
+    color: var(--color-link);
+    font-size: .6em;
+    font-weight: 400;
+    letter-spacing: .08em;
+    font-variant-numeric: tabular-nums;
+  }
+  h2 span::after {
+    content: "";
+    width: 1.6em;
+    height: 1px;
+    margin-left: .75em;
+    background: currentColor;
+    opacity: .6;
+  }
+  .subtitle { margin-top: .2rem; font-size: 1.1rem; letter-spacing: .035em; }
+  .page-intro { margin: .58rem 0 .35rem; max-width: 28em; line-height: 1.9; }
+  .page-intro span { display: inline-block; max-width: 100%; }
   .links { display: flex; flex-wrap: wrap; gap: .35rem 1.8rem; }
   a { display: inline-flex; align-items: center; gap: .45em; min-height: 44px; text-decoration: none; }
   a::after {
@@ -59,7 +134,10 @@ const stones = [
   }
   a:hover { text-decoration: underline; text-underline-offset: .3em; }
   @media (max-width: 600px) {
-    article { grid-template-columns: 1fr; gap: 1.25rem; }
-    .board { max-width: 230px; }
+    article { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    article + article { margin-top: 1.25rem; }
+    h2 { font-size: 1.34rem; }
+    .subtitle { font-size: 1.02rem; }
+    .page-intro { font-size: .98rem; line-height: 1.85; }
   }
 </style>

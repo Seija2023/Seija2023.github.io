@@ -58,9 +58,18 @@
 - [归档与栏目](src/components/SectionIndex.astro)从「全部、技术分享、生活记录」切换。[列表](src/components/ArchiveList.astro)按年份组织，行内显示月日、标题和箭头。≤700px 时年份移到上方并隐藏箭头。站点记录按需折叠。
 - [文章与关于](src/layouts/MarkdownLayout.astro)共用阅读栏。文章先列日期和分类，再排标题，标题为 `500 clamp(1.4rem, 3.6vw, 2rem)/1.5`。[正文](src/styles/markdown.stylus)为 `1.0625rem/1.95`，≤640px 缩到 `1rem`。宽表格、代码、公式在自身区域横向滚动。关于页以 58px [头像](public/images/avatar.svg)、标题和作者开头。
 - [目录](src/components/sidebar/TocSidebar.astro)在启用且文章有至少两个章节标题时显示，吸顶并默认收起。展开列表最高 `62dvh`。选中链接后收起，Esc 收起并将焦点还给目录按钮。
-- [项目](src/pages/projects.astro)左图右文，图宽上限 288px，≤600px 上下排列，图宽上限 230px。[留言页](src/pages/guestbook.astro)与文章评论共用 Waline，`main #comments.waline-comment` 用站点变量统一色彩，顶部以 1px 细线分隔。[404](src/pages/404.astro)提供回首页和归档的入口。
+- [项目](src/pages/projects.astro)沿用内页框架，当前图文规则见下方的 A 方案。V1.0 原版图片上限为桌面 288px、手机 230px，仅供历史对照。
+- [留言页](src/pages/guestbook.astro)与文章评论共用 Waline，`main #comments.waline-comment` 用站点变量统一色彩，顶部以 1px 细线分隔。[404](src/pages/404.astro)提供回首页和归档的入口。
 - [搜索](src/components/Search.astro)弹窗最大宽度 640px、高度上限 `76dvh`，打开后聚焦输入框，Esc 关闭。保留跳至正文入口、页头至少 44px 的操作高度，以及键盘焦点提示。全局焦点轮廓为 2px，向外偏移 3px。搜索框聚焦时用下划线提示。
 - 首页悬停或键盘聚焦时标题变为链接色，箭头右移 `.22em`。仅支持悬停的设备在悬停时将封面放大到 1.025 倍，历时 0.7 秒。系统要求减少动态效果时，全局过渡和动画时长降至 `.01ms`，滚动改为自动。
+
+### 项目页 A 方案 · 2027-01-01
+
+[项目作品](https://seija2023.github.io/projects/)保留全站签名、枝叶、标题和页脚。第一项用 iM@S Atlas 的[真实首页截图](src/assets/projects/imas-atlas.jpg)，第二项沿用五子棋的矢量棋盘。图鉴人物只出现在截图内。序号、短线和外链使用站点橄榄色，两项间用细线分隔。
+
+- 桌面在 900px 栏内左图右文，图宽约 37.33%（最大 336px），图文间距 24–44px。两图比例均为 1184∶770，保留截图的搜索栏及六大企划，棋子保持正圆。
+- ≤600px 改为上图下文，图片占满正文栏。标题前保留两位序号，副标题可选，简介按短语换行。网站和源码链接最小高度为 44px，窄屏可换行。
+- 换图后对照 390px 和 1440px 全页，在 600/601px 两侧检查列数。深色模式下截图亮度为 84%，棋盘为 78%。同时确认键盘焦点可见、两项的源码链接各自指向正确仓库。
 
 ## 后续维护建议
 

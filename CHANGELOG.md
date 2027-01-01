@@ -4,6 +4,12 @@
 
 这里记录用户能感知的变化、维护决策和可追溯的基准。日期使用北京时间。站点设计版本独立于 [package.json](package.json) 的软件版本。V1.0 对应的包版本为 `0.4.2`。仅建立文档基准，不创建同名 Git 标签，也不改包版本。
 
+## 2027-01-01 · V1.1 项目页 A 方案 · L3
+
+- [项目作品](https://seija2023.github.io/projects/)按顺序展示 iM@S Atlas 和五子棋。图鉴采用首页实景，保留原棋盘和五子棋入口。两项均有独立的访问及源码链接。[设计规范](DESIGN.md)记录双端布局，[维护入口](ARCHITECTURE.md)说明换图和增补项目的方法。
+- 基于 [bf008af](https://github.com/Seija2023/Seija2023.github.io/commit/bf008af5470899dd8282be9e31dab71cdc279c50) 构建对照。24 个页面中只有项目页变化，另生成三档 WebP。其他页面、RSS、搜索索引和站点地图逐字节一致。保留文章状态、原网址和评论关联。
+- 发布前构建和页面 ESLint 检查通过。在浏览器中检查 320–1440px 共 13 种宽度，包括 390 × 844、1440 × 960 和 600/601px。复查浅色、深色、站内往返、键盘焦点，分别打开两个项目及其源码库。手机检查采用响应式视口。发布状态见 [Pages 工作流](https://github.com/Seija2023/Seija2023.github.io/actions/workflows/deploy.yml)。
+
 ## 2027-01-01 · V1.1 文章状态管理 · L4
 
 - [Pages CMS](docs/CONTENT_EDITOR.md) 增加公开、隐藏和草稿三种状态。新建默认草稿。隐藏保留原网址与评论，退出列表、分类、标签、相邻文章、站内搜索、RSS 与站点地图，并添加 `noindex`。草稿不生成详情页。

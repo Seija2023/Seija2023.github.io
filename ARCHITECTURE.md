@@ -45,6 +45,17 @@
 - 首页显示首个分类、`excerpt` 或回退到 `description`。普通封面直接引用图片，缺图时使用纯文字布局。CMS 上传文件在 `public/images/posts/`，文章引用 `/images/posts/…`。
 - **两张首页照片有专门映射。** 首页的 `homePhotos` 将 `/images/posts/acgn-meme-localization/cover.svg` 与 `/images/posts/music-listening-top100/cover.svg` 两个原封面路径分别映射到 `src/assets/journal/` 下的 `coast.webp` 与 `vinyl.webp`。仅替换原 SVG 的内容不会改变首页照片。详情页仍使用文章封面，正文已引用同一路径时避免重复显示。
 
+### 项目页的内容与封面
+
+在 [projects.astro](src/pages/projects.astro) 的 `projects` 数组维护展示顺序、标题、可选副标题、简介、按钮文字、网站与源码地址。序号按顺序生成。简介的字符串按阅读停顿分组，组合后应是完整句子。每项的 `preview` 同时用于标题锚点和选择配图，新增项目时使用唯一值，并在模板里提供对应配图。项目不从 Pages CMS 的文章列表读取。
+
+| 项目 | 访问入口 | 源码 | 配图 |
+| --- | --- | --- | --- |
+| iM@S Atlas | [图鉴首页](https://imas-atlas.github.io/) | [imas-atlas/imas-atlas.github.io](https://github.com/imas-atlas/imas-atlas.github.io) | `atlas` · [站内截图](src/assets/projects/imas-atlas.jpg) |
+| 五子棋网页游戏 | [在线体验](https://seija2023.github.io/gomoku-web/) | [Seija2023/gomoku-web](https://github.com/Seija2023/gomoku-web) | `gomoku` · 本页 SVG 和 `stones` 棋子坐标 |
+
+图鉴和五子棋独立发布。图鉴升级后，博客截图不会自动变化。需要更新时，在无个人浏览记录的窗口截取公开首页，核对画面没有个人信息，按 [A 方案](DESIGN.md) 的尺寸替换原图。Astro 在构建时输出 512、768、1184px 三档 WebP，博客无需在访问时加载图鉴站点。检查新截图、替代文字、四个外链及双端布局后再发布博客。
+
 ### 布局与交互
 
 | 需求 | 维护入口与检查点 |
