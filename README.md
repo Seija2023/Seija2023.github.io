@@ -26,6 +26,14 @@
 
 本站的 [留言板](https://seija2023.github.io/guestbook/) 和文章底部使用 Waline，访客无需注册即可留言，正常评论提交后直接公开（垃圾评论仍可能被系统拦截）。服务端部署于 Vercel，评论数据保存在 Neon PostgreSQL。详细配置参见 [Waline 配置文档](docs/WALINE_SETUP.md)。
 
+## 长期维护
+
+日常发文沿用上方的 Pages CMS 流程。修改网站时先读[维护总则](AGENTS.md)，新开会话可直接复制[完整提示词](docs/SESSION_PROMPT.md)。
+
+- [V1.0 电脑与手机实景、原始设计稿](docs/references/v1.0/README.md) · [原网址和文章校验表](docs/references/v1.0/routes.md)
+- [设计规范](DESIGN.md) · [架构与文件位置](ARCHITECTURE.md) · [验收、发布与回退](WORKFLOW.md)
+- [版本记录](CHANGELOG.md) · [后续计划](ROADMAP.md)
+
 ## 版权
 文章、图片等站点内容请使用自己拥有版权或已获得许可的素材。软件许可详见 `LICENSE`。
 
