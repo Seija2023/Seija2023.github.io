@@ -10,6 +10,7 @@
 - [构建检查](src/plugins/journalFonts.mjs)随 Astro 生产构建执行，按页生成本地补充字库，仍缺字时阻止部署。当前 24 个页面共检查 498 个不同的东亚字符，基础字库已全部覆盖。本次无需额外字体请求。[维护流程](WORKFLOW.md)和[编辑指南](docs/CONTENT_EDITOR.md)已更新。
 - 以 [b8ea9bd](https://github.com/Seija2023/Seija2023.github.io/commit/b8ea9bd40663fa412f63ed3c19ac7976c379fd97) 为对照，核验 443 个链接、93 个标题、7 处评论入口、文章状态、搜索、RSS 与站点地图。字体测试和三状态测试通过。临时样文验证汉字、假名按需加载，另用源字体不支持的字符验证构建失败。
 - 发布前在浏览器 390 × 844 和 1440 × 960 两种视口对照所有页面，所查元素的纵向位置、高度与排版属性一致，无页面横向溢出。项目页另测 320–1440px 共 13 种宽度，复查浅深色、搜索和站内切页。手机使用响应式视口。保留原版参考图。
+- [8247a99](https://github.com/Seija2023/Seija2023.github.io/commit/8247a997cf8781cc612b8b796a199b9e15cf23db) 已通过 [GitHub Pages 部署](https://github.com/Seija2023/Seija2023.github.io/actions/runs/53086537148)。正式站复查[项目页双端实景](docs/references/v1.1.1/projects/README.md)、新版字体资源、首页往返、留言板表单和评论排序标签。
 
 ## 2027-01-01 · V1.1 项目页 A 方案 · L3
 
